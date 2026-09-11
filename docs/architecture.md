@@ -1,7 +1,7 @@
 # 大脑与小脑架构
 
-大脑负责感知、任务规划和运动规划，产生 dq_nominal。小脑读取实际 q/dq、名义速度
-和障碍物，通过运动学、距离、CBF 和 QP 输出 dq_safe。Phase 4 已接入独立距离线性化、CBF 和通用 OSQP 安全过滤。
+大脑负责感知、任务规划和运动规划，产生 dq_nominal。安全层读取实际 q/dq、名义速度
+和障碍物，通过运动学、距离、CBF 和 QP 输出 dq_safe。Phase 4 已接入独立距离线性化、CBF 和通用 OSQP 安全过滤；Phase 5 在独立库中实现运动学闭环。
 
 ```text
 Brain -- dq_nominal --> SafetyFilter <--- actual RobotState + obstacles
@@ -62,3 +62,11 @@ step 只消费实际状态与 nominal，不在周期内创建障碍物。updateO
 QP 同稀疏结构优先 update/warm start，活跃数量变化允许重新 setup。当前包含动态分配和矩阵装配，不承诺硬实时。
 初始化/未初始化错误抛异常；已初始化 step 内错误转为 STOP，诊断保留原因与可用候选证据。
 完整推导、限制和数据见 [Phase 4](phase4_cbf_qp.md) 与 [验收](phase4_acceptance.md)。
+
+## Phase 5 simulation 与 core 的分离
+
+`arm_avoidance_sim -> arm_avoidance_core` 单向依赖。NominalController 接收实际状态与目标；JointSpaceAttractor 仅做 P 控制和名义速度限幅。
+ClosedLoopSimulator 组合现有 SafetyFilter，按原始 dq_safe 做 Euler，再用独立 RobotModel/FCL 检查新姿态；不改 CBF 或额外加斥力。
+STOP 不积分；物理限位错误不 clamp；步后穿透立即停止且保留历史。静态障碍只在初始化登记。
+仿真库可以独立关闭，不是未来硬件部署的必需部分。程序不实时等待，Hz 仅表示积分 dt。
+完整时序和分类见 [Phase 5](phase5_closed_loop.md)。

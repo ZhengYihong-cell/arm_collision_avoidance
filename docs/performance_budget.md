@@ -47,3 +47,15 @@ reference q 与固定 seed 的 256 姿态序列分开记录。query-only 项的 
 输入是固定 q/nominal 重复，warm solve 数据不代表动态轨迹/活跃集变化。
 变维测试显式切换维度，setup 与之后的 solve 分开报告；不能只看 warm solve 估计最坏延迟。
 没有零分配或硬实时承诺，也没有 RK3588 结果。真实结果见 [Phase 4 验收](phase4_acceptance.md)。
+
+## Phase 5 真实轨迹基准
+
+`benchmark_fr3_closed_loop` 对固化 environment/self、dt=.01/.005 各完整预热一次，再独立重跑 5 次闭环。
+q 每步实际变化，包含活跃集变化与冷 QP setup；不把 Phase 4 固定 q warm benchmark 当作闭环性能。
+SafetyFilter 时间与 full simulation step（额外 FCL 步后核验、名义控制和内存日志）分开；CSV 在循环后计时。
+统计 avg/p50/p95/p99/max、>1/>5/>10 ms 次数、rebuild/update、维度变化与迭代分布。
+100/200 Hz 分别参考 10/5 ms 周期，结果只是 x86 开发机观测，不证明 RK3588、真实控制器或硬实时上界。
+
+Phase 4 参数未调优。固定避障轨迹能通过不代表随机轨迹全部收敛；Monte Carlo 的 QP 停止（包括 rebuild 调用中停止）必须公开。
+固定容量 QP、重建后的 warm start、冷启动收敛预算是未来优化候选，本阶段不重构这些策略。
+结果见 [Phase 5 验收](phase5_acceptance.md)。

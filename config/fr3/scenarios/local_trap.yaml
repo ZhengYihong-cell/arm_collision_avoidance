@@ -1,0 +1,42 @@
+# Offline search seed: 20260911. Acceptance never searches.
+name: local_trap
+controller_gain: 0.40000000000000002
+q_start:
+  - 0
+  - -0.78539816339744828
+  - 0
+  - -2.3561944901923448
+  - 0
+  - 1.5707963267948966
+  - 0.78539816339744828
+q_goal:
+  - 0.31166985099977712
+  - -0.41429329170241008
+  - 0.17858498495582156
+  - -2.0045084217030307
+  - -0.31596596697081497
+  - 1.769935885423358
+  - 0.82025143846490134
+obstacles:
+  - id: fixed_environment_sphere
+    type: sphere
+    position_world_m:
+      - 0.36469954418132605
+      - 0.14962480737491707
+      - 0.59771345753802907
+    size_m:
+      - 0.025000000000000001
+      - 0
+      - 0
+    orientation_xyzw:
+      - 0
+      - 0
+      - 0
+      - 1
+simulation:
+  dt_s: 0.01
+  max_time_s: 40
+  goal_tolerance_rad: 0.02
+  goal_velocity_threshold_rad_s: 0.02
+  stall_velocity_threshold_rad_s: 0.0050000000000000001
+  stall_time_s: 0.5

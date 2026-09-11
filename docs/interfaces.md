@@ -156,3 +156,20 @@ STOP 的零速度不保证满足恢复约束；其诊断描述候选求解，不
 
 求解成功仅接受 Solved 与原始单位最大约束违反 <=1e-5；内部终止容差取 YAML 的 0.1 倍，
 ADMM rho=1、adaptive interval=10、max_iterations=100。完整数学与适用条件见 [设计](phase4_cbf_qp.md)。
+
+## Phase 5 仿真接口（独立 namespace / library）
+
+`arm_avoidance_sim::NominalController::compute(RobotState,goal)` 返回 NominalCommand，无碰撞/CBF 依赖。
+`JointSpaceAttractor(gain,velocity_limits)` 复制真实速度幅值，按动态维度逐关节限幅 nominal。
+`SimulationConfig` 含 dt/max_time/goal position+velocity tolerance/stall speed+duration，均从 YAML 加载且必须有限为正。
+`SimulationScenario` 含 name/q_start/q_goal/obstacles/controller_gain/config；起点须物理合法，目标允许越界以测试限位保护。
+`ClosedLoopSimulator(root).run(scenario,filtered)` 返回 SimulationResult；每次 run 初始化独立 solver，baseline 同样查 FCL。
+可注入 SafetyStep callback 验证 STOP/错误输出契约，正式默认调用原 Phase 4 filter；注入不是二次修改真实 dq_safe 的后处理器。
+
+SimulationTermination：GOAL_REACHED、SAFE_STALL、SAFETY_STOP、TIMEOUT、INVALID_STATE。
+SimulationStepLog 保存 pre q/dq_actual/nominal/safe、attempted q_next、integrated、post FCL/tip/goal、QP/计时与原因。
+STOP 行 integrated=false，q 和实际时间不推进；非法 attempted q_next 保留在日志但不应用。
+SimulationResult 保存路径、最小 clearance/h、穿透/物理/margin 违反、首次违反、干预、动态维度/重建及完整逐步记录。
+SAFE_STALL 描述当前安全停滞，历史 margin 违反另行保留；TIMEOUT 只在时限耗尽时使用。
+`writeCsv(path,result)` 在循环外写出并返回写盘耗时，不成为 core runtime 依赖。
+CSV 时间和状态对齐规则、全部单位见 [Phase 5](phase5_closed_loop.md)。

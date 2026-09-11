@@ -1,7 +1,7 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 4 — FR3 CBF-QP 局部速度安全过滤**。
-Phase 0/1/2/3/3.1 已完成。当前可从实际 q、名义关节速度与静态障碍物生成局部 dq_safe，并诊断 STOP；尚未接入轨迹积分或机器人控制。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 5 — Single FR3 Closed-Loop Kinematic Avoidance**。
+Phase 0/1/2/3/3.1/4 已完成。独立仿真库已将关节空间 nominal、SafetyFilter、Euler 积分和真实 FCL 步后检查组成闭环；不涉及动力学或硬件。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
 FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
@@ -107,7 +107,7 @@ Pinocchio 4.1 使用新头文件 pinocchio/multibody.hpp。CMake 优先查找已
 文档：[架构](docs/architecture.md)、[接口](docs/interfaces.md)、[坐标](docs/coordinate_conventions.md)、
 [性能目标](docs/performance_budget.md)、[路线](docs/roadmap.md)、
 [Phase 1 验收历史](docs/phase1_acceptance.md)、[Phase 2 实际验收](docs/phase2_acceptance.md)。
-本阶段结束后停止，不进入 Phase 5、轨迹积分、ROS2/Gazebo、真机、双臂或 RK3588 部署。
+本阶段结束后停止，不进入 ROS2/Gazebo、真机、双臂、人形或 RK3588 部署。
 
 Phase 3 的 sphere/cylinder 配置已经固化，可直接运行。官方几何包含 0.03 m 安全膨胀，
 coarse 几何必须与官方 SRDF disable_collisions 语义一起使用。原先仅过滤邻接 link 的
@@ -124,3 +124,19 @@ coarse 几何必须与官方 SRDF disable_collisions 语义一起使用。原先
 当前 position damper 明确限定 scalar revolute/prismatic nq==nv；FR3 使用 rad/rad/s。
 solver 接受通用稀疏 QP，保留 warm start 与维度变化重建，最终在原始单位复核所有约束。
 配置与有效数值终止设置、slack 和穿透恢复的局限见上述设计文档。
+
+## Phase 5 闭环运动学仿真
+
+独立 `arm_avoidance_sim` 库，核心与 Phase 4 safety.yaml 保持不变。五个固化场景位于 `config/fr3/scenarios/`。
+
+```bash
+./build/apps/fr3_closed_loop_demo config/fr3/scenarios/environment_avoidance.yaml
+./build/apps/fr3_closed_loop_demo config/fr3/scenarios/self_collision_avoidance.yaml .005
+./build/apps/fr3_phase5_monte_carlo 20260911 100
+./build/apps/benchmark_fr3_closed_loop 5
+```
+
+结果 CSV 写入 `.cache/phase5/`，不默认提交大日志；使用 `BUILD_KINEMATIC_SIMULATION=OFF` 可关闭仿真构建。
+固定环境/self 场景支持 100/200 Hz 对照；局部陷阱与关节限位案例明确分类 SAFE_STALL。
+Monte Carlo 中的 SAFETY_STOP 必须保留，不算到达成功。闭环无碰撞统计不构成真机安全证明。
+[设计与日志语义](docs/phase5_closed_loop.md) · [完整验收摘要](docs/phase5_acceptance.md)。
