@@ -467,7 +467,11 @@ Sphere/Box/Capsule 环境生命周期；FCL 最近点、接触深度、B -> A �
 
 Phase 2 checkpoint 已创建：`842774eca60c64715ae6e6068a7d20b3415a25f0`。
 仅本项目 Git identity：`ZhengYihong-cell <1755499346@qq.com>`，未修改 global identity。
-用户已授权新建 GitHub 私有仓库，远程操作需目标账户登录完成；Git 状态以实际提交和远端检查为准。
+GitHub 仓库：https://github.com/ZhengYihong-cell/arm_collision_avoidance 。
+已通过现有 SSH 将 main 正常推送，未使用 force；远端与本地实现提交
+`3c5d8c3465da59e09c516857639ccf52bcb637e4` 一致。当前工作区干净。
+临时 GitHub CLI 设备授权等待已停止，无需用户继续输入设备代码。
+公开 API 返回 rate-limit 403，因此未单独验证仓库可见性，不将其声称为已确认私有。
 
 ## 17. 当前没有实现什么
 
