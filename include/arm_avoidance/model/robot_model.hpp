@@ -4,8 +4,9 @@
  * @details 初始化输入为 URDF 路径，周期输入为实际配置 q；输出活动关节信息、限位、
  * Pose3d、frame 及点 Jacobian，供应用和未来安全层调用。本公共接口只使用 Eigen、STL
  * 和项目类型，不暴露 Pinocchio Model/Data/SE3/FrameIndex。
- * world 为固定基座模型根坐标系；位置 m、旋转关节 rad/rad/s，q 与 dq 维度为 nq/nv。
- * 初始化在实时循环之外；周期更新不得解析 URDF 或重建大型对象。按值 MatrixXd 接口会
+ * world 为固定基座模型根坐标系；组合模型则为所有实例共用的全局安装坐标系；位置 m、旋转关节
+ * rad/rad/s，q 与 dq 维度为 nq/nv。 初始化在实时循环之外；周期更新不得解析 URDF
+ * 或重建大型对象。按值 MatrixXd 接口会
  * 分配，重复查询应使用预分配输出重载；本阶段不宣称硬实时或全部依赖内部零分配。
  */
 #pragma once

@@ -15,6 +15,8 @@ namespace arm_avoidance {
 enum class CollisionShapeType { SPHERE, CYLINDER, BOX, CAPSULE };
 /** @brief 初始化阶段的几何描述；local_pose 字段表达在 frame_name 局部坐标中。 */
 struct CollisionPrimitive {
+    std::string robot_instance;  ///< 启动期实例元数据；单模型为空。
+    CollisionConstraintCategory self_category = CollisionConstraintCategory::SELF;
     std::string id;                                        ///< 全局唯一对象标识。
     std::string owner_link;                                ///< self filter 使用的所属 link。
     std::string frame_name;                                ///< RobotModel 已存在的 frame。

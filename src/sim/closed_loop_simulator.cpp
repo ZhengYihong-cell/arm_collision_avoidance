@@ -11,15 +11,16 @@
 #include "arm_avoidance/collision/collision_engine.hpp"
 #include "arm_avoidance/common/timing.hpp"
 #include "arm_avoidance/config/config_loader.hpp"
+#include "arm_avoidance/config/robot_system_config.hpp"
 #include "arm_avoidance/model/pinocchio_robot_model.hpp"
 #include "arm_avoidance/safety/distance_linearization.hpp"
 #include "arm_avoidance_sim/joint_space_attractor.hpp"
 namespace arm_avoidance_sim {
 using namespace arm_avoidance;
 namespace {
-ClearanceSnapshot snapshot(FclCollisionEngine& collision, PinocchioRobotModel& model,
+ClearanceSnapshot snapshot(FclCollisionEngine& collision, RobotModel& model,
                            const Eigen::VectorXd& q, const SafetyConfig& config,
-                           const std::string& tip) {
+                           const std::vector<std::string>& tips) {
     collision.updateRobotState(q);
     ClearanceSnapshot s;
     const auto self = collision.queryMinimumSelfDistance(),
@@ -39,10 +40,51 @@ ClearanceSnapshot snapshot(FclCollisionEngine& collision, PinocchioRobotModel& m
         }
     s.self_h_m = s.self_m - config.self_safe_distance_m;
     s.environment_h_m = s.environment_m - config.environment_safe_distance_m;
-    s.tip_position_world = model.framePoseWorld(tip).position_world;
+    for (const auto& tip : tips)
+        s.tip_positions_world.push_back(model.framePoseWorld(tip).position_world);
+    s.tip_position_world = s.tip_positions_world.front();
+    if (tips.size() > 1) {
+        for (std::size_t k = 0; k < collision_category_count; ++k) {
+            const auto cat = static_cast<CollisionConstraintCategory>(k);
+            const auto d = collision.queryMinimumCategory(cat);
+            s.category_m[k] = signedClearance(d);
+            s.category_collision[k] = d.in_collision;
+        }
+        if (s.self_collision || s.environment_collision)
+            for (const auto& d : collision.queryActiveDistances(0))
+                s.category_m[categoryIndex(d.category)] =
+                    std::min(s.category_m[categoryIndex(d.category)], signedClearance(d));
+    } else {
+        s.category_m[categoryIndex(CollisionConstraintCategory::SELF)] = s.self_m;
+        s.category_collision[categoryIndex(CollisionConstraintCategory::SELF)] = s.self_collision;
+        s.category_m[categoryIndex(CollisionConstraintCategory::ROBOT_ENVIRONMENT)] =
+            s.environment_m;
+        s.category_collision[categoryIndex(CollisionConstraintCategory::ROBOT_ENVIRONMENT)] =
+            s.environment_collision;
+    }
+    for (std::size_t k = 0; k < collision_category_count; ++k) {
+        const auto cat = static_cast<CollisionConstraintCategory>(k);
+        const double margin = cat == CollisionConstraintCategory::INTER_ARM
+                                  ? config.inter_arm_safe_distance_m
+                                  : (cat == CollisionConstraintCategory::ROBOT_ENVIRONMENT
+                                         ? config.environment_safe_distance_m
+                                         : config.self_safe_distance_m);
+        s.category_h[k] = s.category_m[k] - margin;
+    }
+    // self 汇总包含所有机器人-机器人类别，h 使用各类别自己的安全距离。
+    s.self_h_m = std::min({s.category_h[0], s.category_h[1], s.category_h[2], s.category_h[4]});
     return s;
 }
 void accumulate(SimulationResult& r, const ClearanceSnapshot& s, double time) {
+    for (std::size_t k = 0; k < collision_category_count; ++k) {
+        r.category_min_m[k] = std::min(r.category_min_m[k], s.category_m[k]);
+        r.category_min_h[k] = std::min(r.category_min_h[k], s.category_h[k]);
+        r.category_collision_states[k] += s.category_collision[k];
+        if (s.category_h[k] < 0)
+            r.category_first_margin_s[k] = std::min(r.category_first_margin_s[k], time);
+        if (s.category_collision[k])
+            r.category_first_collision_s[k] = std::min(r.category_first_collision_s[k], time);
+    }
     r.min_self_clearance_m = std::min(r.min_self_clearance_m, s.self_m);
     r.min_environment_clearance_m = std::min(r.min_environment_clearance_m, s.environment_m);
     r.min_self_h_m = std::min(r.min_self_h_m, s.self_h_m);
@@ -62,11 +104,11 @@ ClosedLoopSimulator::ClosedLoopSimulator(std::filesystem::path root) : root_(std
 SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bool filtered,
                                           const SafetyStep& injected) const {
     scenario.config.validate();
-    const auto dir = root_ / "config/fr3";
-    const auto rc = ConfigLoader::loadRobotConfig(dir / "robot.yaml");
+    const auto dir = scenario.robot_config_directory.empty() ? root_ / "config/fr3"
+                                                             : scenario.robot_config_directory;
     const auto sc = ConfigLoader::loadSafetyConfig(dir / "safety.yaml");
-    PinocchioRobotModel model;
-    model.initialize(rc.urdf_path);
+    auto system = loadRobotSystem(dir);
+    auto& model = *system.model;
     if (model.nq() != model.nv() ||
         static_cast<Eigen::Index>(model.jointNames().size()) != model.nv())
         throw std::invalid_argument("Simulation requires scalar nq==nv joints");
@@ -83,8 +125,7 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
     }
     JointSpaceAttractor controller(scenario.controller_gain, model.velocityLimits());
     FclCollisionEngine collision;
-    collision.initialize(model, loadCollisionModelConfig(dir / "collision_model.yaml",
-                                                         dir / "collision_pairs.yaml"));
+    collision.initialize(model, system.collision);
     collision.setObstacles(scenario.obstacles);
     SafetyFilter filter;
     if (filtered && !injected) {
@@ -92,7 +133,7 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
         filter.updateObstacles(scenario.obstacles);
     }
     Eigen::VectorXd q = scenario.q_start, dq_actual = Eigen::VectorXd::Zero(n);
-    auto current = snapshot(collision, model, q, sc, rc.tip_frame);
+    auto current = snapshot(collision, model, q, sc, system.tip_frames);
     accumulate(result, current, 0);
     double still_time = 0;
     std::size_t previous_count = 0;
@@ -142,6 +183,16 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
                 log.numerical.primary_dual_residual = output.diagnostics.primary_dual_residual;
                 log.numerical.retry_primal_residual = output.diagnostics.retry_primal_residual;
                 log.numerical.retry_dual_residual = output.diagnostics.retry_dual_residual;
+                log.stage_timing = output.timing;
+                log.qp_variables = static_cast<std::size_t>(n) +
+                                   (sc.use_slack ? output.active_constraints.size() : 0);
+                log.qp_rows = static_cast<std::size_t>(n) +
+                              output.active_constraints.size() * (sc.use_slack ? 2 : 1);
+                for (const auto& d : output.active_constraints) {
+                    ++log.category_active[categoryIndex(d.category)];
+                    log.active_pair_categories.push_back(d.object_a + "|" + d.object_b + ":" +
+                                                         categoryName(d.category));
+                }
                 log.dq_safe = output.dq_safe;
                 log.safety_status = output.status;
                 log.active_constraint_count = output.active_constraints.size();
@@ -161,8 +212,13 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
             } else {
                 log.dq_safe = nominal.dq_nominal;
                 log.reason = "unfiltered baseline (no QP)";
-                log.active_constraint_count =
-                    collision.queryActiveDistances(sc.activation_distance_m).size();
+                const auto active = collision.queryActiveDistances(sc.activation_distance_m);
+                log.active_constraint_count = active.size();
+                for (const auto& d : active) {
+                    ++log.category_active[categoryIndex(d.category)];
+                    log.active_pair_categories.push_back(d.object_a + "|" + d.object_b + ":" +
+                                                         categoryName(d.category));
+                }
             }
             const bool valid_velocity = log.dq_safe.size() == n && log.dq_safe.allFinite();
             if (valid_velocity) log.intervention_norm_rad_s = (log.dq_safe - log.dq_nominal).norm();
@@ -189,7 +245,7 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
                     result.reason = "Euler result violates physical joint limits; not clamped";
                     terminate = true;
                 } else {
-                    const auto next = snapshot(collision, model, log.q_next, sc, rc.tip_frame);
+                    const auto next = snapshot(collision, model, log.q_next, sc, system.tip_frames);
                     result.joint_path_length_rad += (log.q_next - q).norm();
                     result.tip_path_length_m +=
                         (next.tip_position_world - current.tip_position_world).norm();

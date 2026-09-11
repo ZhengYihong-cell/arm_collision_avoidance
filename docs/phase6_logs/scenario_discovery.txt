@@ -1,0 +1,13 @@
+SAVED dual_free_space
+dual_environment GOAL_REACHED
+SAVED dual_environment
+dual_trap SAFE_STALL
+SAVED dual_trap
+trial=9 base_cross_h=-0.0983835 filtered=GOAL_REACHED self_cross=0 min_h=0.000137042
+SAVED inter_arm_crossing
+trial=213 base_cross_h=-0.0474833 filtered=GOAL_REACHED self_cross=0 min_h=9.72772e-05
+trial=371 base_cross_h=-0.0144769 filtered=GOAL_REACHED self_cross=0 min_h=2.39766e-05
+trial=419 base_cross_h=-0.002246 filtered=GOAL_REACHED self_cross=0 min_h=0.0001556
+trial=442 base_cross_h=-0.0759233 filtered=GOAL_REACHED self_cross=0 min_h=0.000296613
+trial=478 base_cross_h=-0.0503689 filtered=GOAL_REACHED self_cross=1 min_h=1.46393e-06
+SAVED simultaneous_self_interarm

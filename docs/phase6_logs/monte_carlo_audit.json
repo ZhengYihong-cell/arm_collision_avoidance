@@ -1,0 +1,122 @@
+{
+  "seed": 20260911,
+  "samples": 100,
+  "termination": {
+    "SAFE_STALL": 37,
+    "GOAL_REACHED": 41,
+    "SAFETY_STOP": 22
+  },
+  "unfiltered_any_collision": 60,
+  "filtered_any_collision": 0,
+  "physical_violations": 0,
+  "accepted_sources": {
+    "PRIMARY_OPTIMAL": 114434,
+    "RETRY_OPTIMAL": 592,
+    "RETRY_VERIFIED_SUBOPTIMAL": 49,
+    "PRIMARY_VERIFIED_SUBOPTIMAL": 1486,
+    "NONE": 22
+  },
+  "accepted_verified": 116561,
+  "verified_suboptimal": 1535,
+  "retry": 663,
+  "retry_success": 641,
+  "retry_failure": 22,
+  "accepted_max_cbf_violation": 9.97946214863904e-06,
+  "accepted_max_joint_violation": 5.700232243318438e-06,
+  "accepted_min_slack": -3.3912409668986575e-09,
+  "accepted_max_slack": 5.561296088070454e-06,
+  "stop_reasons": {
+    "QP candidate rejected/status=maximum iterations reached": 14,
+    "QP candidate rejected/status=solved inaccurate": 8
+  },
+  "stop_cases": [
+    {
+      "sample_index": "6",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "7",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "9",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "15",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "18",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "20",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "24",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "32",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "40",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "43",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "46",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "47",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "53",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "59",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "60",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "64",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "74",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "79",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "84",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "85",
+      "reason": "QP candidate rejected/status=maximum iterations reached"
+    },
+    {
+      "sample_index": "90",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    },
+    {
+      "sample_index": "99",
+      "reason": "QP candidate rejected/status=solved inaccurate"
+    }
+  ]
+}

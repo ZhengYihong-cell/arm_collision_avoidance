@@ -1,0 +1,1 @@
+100 original start/goal/seed/index and filtered termination/collision/physical violation fields: identical to Phase 5.1

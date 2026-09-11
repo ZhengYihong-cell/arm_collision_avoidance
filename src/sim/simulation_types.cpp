@@ -27,6 +27,10 @@ void SimulationConfig::validate() const {
 SimulationScenario loadScenario(const std::filesystem::path& path) {
     const auto y = YAML::LoadFile(path.string());
     SimulationScenario s;
+    if (y["robot_config_directory"])
+        s.robot_config_directory = (std::filesystem::absolute(path).parent_path() /
+                                    y["robot_config_directory"].as<std::string>())
+                                       .lexically_normal();
     s.name = y["name"].as<std::string>();
     auto vector = [](const YAML::Node& n) {
         const auto v = n.as<std::vector<double>>();
@@ -133,7 +137,17 @@ double writeCsv(const std::filesystem::path& path, const SimulationResult& r) {
            "slack,retry_used,retry_solver_status,retry_iterations,candidate_verified,max_cbf_"
            "violation,max_joint_violation,min_slack,max_slack,quality,accepted_from,primary_ms,"
            "retry_ms,primary_primal_residual,primary_dual_residual,retry_primal_residual,retry_"
-           "dual_residual\n";
+           "dual_residual";
+    for (std::size_t k = 0; k < arm_avoidance::collision_category_count; ++k) {
+        const auto label =
+            arm_avoidance::categoryName(static_cast<arm_avoidance::CollisionConstraintCategory>(k));
+        out << ",min_" << label << "_m,min_" << label << "_h_m,active_" << label << ",collision_"
+            << label;
+    }
+    const auto tips = r.steps.empty() ? 0 : r.steps.back().post.tip_positions_world.size();
+    for (std::size_t k = 0; k < tips; ++k)
+        out << ",tip" << k << "_x_m,tip" << k << "_y_m,tip" << k << "_z_m";
+    out << ",collision_ms,linearization_ms,qp_ms,qp_variables,qp_rows,active_pair_categories\n";
     for (const auto& row : r.steps) {
         out << row.step << ',' << row.time_s;
         for (const auto* v : {&row.q, &row.q_next, &row.dq_actual, &row.dq_nominal, &row.dq_safe})
@@ -161,7 +175,20 @@ double writeCsv(const std::filesystem::path& path, const SimulationResult& r) {
             << d.verification.max_slack << ',' << arm_avoidance::toString(d.solution_quality) << ','
             << arm_avoidance::toString(d.accepted_from) << ',' << d.primary_ms << ',' << d.retry_ms
             << ',' << d.primary_primal_residual << ',' << d.primary_dual_residual << ','
-            << d.retry_primal_residual << ',' << d.retry_dual_residual << '\n';
+            << d.retry_primal_residual << ',' << d.retry_dual_residual;
+        for (std::size_t k = 0; k < arm_avoidance::collision_category_count; ++k)
+            out << ',' << row.post.category_m[k] << ',' << row.post.category_h[k] << ','
+                << row.category_active[k] << ',' << row.post.category_collision[k];
+        for (const auto& tip : row.post.tip_positions_world)
+            for (int j = 0; j < 3; ++j) out << ',' << tip[j];
+        std::string categories;
+        for (const auto& item : row.active_pair_categories) {
+            if (!categories.empty()) categories += ';';
+            categories += item;
+        }
+        out << ',' << row.stage_timing.collision_ms << ',' << row.stage_timing.jacobian_ms << ','
+            << row.stage_timing.qp_ms << ',' << row.qp_variables << ',' << row.qp_rows << ','
+            << csvText(categories) << '\n';
     }
     out.close();
     if (!out) throw std::runtime_error("CSV write failed");
@@ -184,6 +211,13 @@ void printSummary(const SimulationResult& r) {
         five += s.safety_filter_time_ms > 5;
         ten += s.safety_filter_time_ms > 10;
     }
+    for (std::size_t k = 0; k < arm_avoidance::collision_category_count; ++k)
+        std::cout << arm_avoidance::categoryName(
+                         static_cast<arm_avoidance::CollisionConstraintCategory>(k))
+                  << " min_m=" << r.category_min_m[k] << " min_h=" << r.category_min_h[k]
+                  << " collision_states=" << r.category_collision_states[k]
+                  << " first_margin_s=" << r.category_first_margin_s[k]
+                  << " first_collision_s=" << r.category_first_collision_s[k] << '\n';
     const auto a = distribution(safety), b = distribution(full), i = distribution(iterations);
     std::cout << std::setprecision(10) << "termination=" << terminationName(r.termination)
               << " reason=" << r.reason << " time_s=" << r.time_s

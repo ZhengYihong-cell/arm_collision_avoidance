@@ -1,0 +1,244 @@
+{
+  "source": {
+    "type": "official_srdf",
+    "robot": "fr3",
+    "upstream_tag": "2.9.0",
+    "upstream_commit": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
+    "srdf_path": "../../models/fr3/generated/fr3.srdf",
+    "srdf_sha256": "63bc99235724ee234a591b21b70faf0650fbb59c9d631b34ef0fde25f8465f9a",
+    "intra_arm": "official FR3 generated SRDF 2.9.0, namespaced per instance",
+    "inter_arm": "all enabled by default"
+  },
+  "disabled_pairs": [
+    {
+      "link_a": "left/link0",
+      "link_b": "left/link1",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link0",
+      "link_b": "left/link2",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link0",
+      "link_b": "left/link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link0",
+      "link_b": "left/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link1",
+      "link_b": "left/link2",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link1",
+      "link_b": "left/link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link1",
+      "link_b": "left/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link2",
+      "link_b": "left/link3",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link2",
+      "link_b": "left/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link2",
+      "link_b": "left/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link3",
+      "link_b": "left/link4",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link3",
+      "link_b": "left/link5",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link3",
+      "link_b": "left/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link3",
+      "link_b": "left/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link4",
+      "link_b": "left/link5",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link4",
+      "link_b": "left/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link4",
+      "link_b": "left/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link4",
+      "link_b": "left/link8",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link5",
+      "link_b": "left/link6",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link5",
+      "link_b": "left/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "left/link6",
+      "link_b": "left/link7",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "left/link6",
+      "link_b": "left/link8",
+      "reason": "Default"
+    },
+    {
+      "link_a": "left/link7",
+      "link_b": "left/link8",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link0",
+      "link_b": "right/link1",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link0",
+      "link_b": "right/link2",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link0",
+      "link_b": "right/link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link0",
+      "link_b": "right/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link1",
+      "link_b": "right/link2",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link1",
+      "link_b": "right/link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link1",
+      "link_b": "right/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link2",
+      "link_b": "right/link3",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link2",
+      "link_b": "right/link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link2",
+      "link_b": "right/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link3",
+      "link_b": "right/link4",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link3",
+      "link_b": "right/link5",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link3",
+      "link_b": "right/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link3",
+      "link_b": "right/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link4",
+      "link_b": "right/link5",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link4",
+      "link_b": "right/link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link4",
+      "link_b": "right/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link4",
+      "link_b": "right/link8",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link5",
+      "link_b": "right/link6",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link5",
+      "link_b": "right/link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "right/link6",
+      "link_b": "right/link7",
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "right/link6",
+      "link_b": "right/link8",
+      "reason": "Default"
+    },
+    {
+      "link_a": "right/link7",
+      "link_b": "right/link8",
+      "reason": "Adjacent"
+    }
+  ]
+}

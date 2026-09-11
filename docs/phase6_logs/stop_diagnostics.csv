@@ -1,0 +1,23 @@
+sample_index,time_s,primary_solver_status,primary_iterations,primary_verified,retry_solver_status,retry_iterations,candidate_verified,max_cbf_violation,max_joint_violation,min_slack,max_slack,reason
+6,3.8000000000000003,maximum iterations reached,100,0,maximum iterations reached,400,0,2.5484723435664769e-05,0,2.6636409541655391e-16,3.3709201685291497e-07,QP candidate rejected/status=maximum iterations reached
+7,0.51000000000000001,maximum iterations reached,100,0,maximum iterations reached,400,0,3.6794865984485225e-05,0,3.3767204100436225e-15,1.3596089651943474e-06,QP candidate rejected/status=maximum iterations reached
+9,2.7000000000000002,maximum iterations reached,100,0,maximum iterations reached,400,0,4.5146951036323726e-05,0,1.1192886511577052e-15,7.9198155743754981e-07,QP candidate rejected/status=maximum iterations reached
+15,2.0699999999999998,maximum iterations reached,100,0,solved inaccurate,400,0,1.8384849269774059e-05,0,1.2929703727655359e-13,1.0369870271043615e-06,QP candidate rejected/status=solved inaccurate
+18,3.7200000000000002,maximum iterations reached,100,0,solved inaccurate,400,0,1.4371001453145765e-05,0,6.7204250849746287e-14,8.7129724047286384e-07,QP candidate rejected/status=solved inaccurate
+20,3.4399999999999999,maximum iterations reached,100,0,solved inaccurate,400,0,1.0602919424154071e-05,0,7.400639809944002e-17,2.5452670113668299e-07,QP candidate rejected/status=solved inaccurate
+24,5.6299999999999999,maximum iterations reached,100,0,maximum iterations reached,400,0,1.7169696974671158e-05,0,8.0917435120449663e-16,1.5182193046748546e-07,QP candidate rejected/status=maximum iterations reached
+32,1.72,maximum iterations reached,100,0,maximum iterations reached,400,0,2.5680733472862455e-05,0,1.5391493303309302e-13,7.972959513483927e-07,QP candidate rejected/status=maximum iterations reached
+40,0.71999999999999997,maximum iterations reached,100,0,maximum iterations reached,400,0,5.3467748093727341e-05,0,6.9139997120802128e-15,1.1066427151088772e-06,QP candidate rejected/status=maximum iterations reached
+43,4.1100000000000003,maximum iterations reached,100,0,solved inaccurate,400,0,1.0642208780095586e-05,0,3.1811654245737215e-13,8.0797575692599677e-08,QP candidate rejected/status=solved inaccurate
+46,0.62,maximum iterations reached,100,0,maximum iterations reached,400,0,2.1064169758777673e-05,0,1.8226610995943552e-15,4.7839474621064994e-07,QP candidate rejected/status=maximum iterations reached
+47,2.8999999999999999,maximum iterations reached,100,0,solved inaccurate,400,0,1.087401844709901e-05,0,6.29027902447438e-13,3.6199519480343031e-07,QP candidate rejected/status=solved inaccurate
+53,0.35999999999999999,maximum iterations reached,100,0,maximum iterations reached,400,0,3.0474903739960424e-05,0,2.7712616766555925e-14,1.7421848557047526e-06,QP candidate rejected/status=maximum iterations reached
+59,0,maximum iterations reached,100,0,maximum iterations reached,400,0,1.1794701900181941e-05,0,4.1644098661816867e-13,1.5586704594898126e-06,QP candidate rejected/status=maximum iterations reached
+60,3.77,maximum iterations reached,100,0,maximum iterations reached,400,0,7.7303787557655296e-05,0,7.3586805092756906e-15,2.9670018271672273e-07,QP candidate rejected/status=maximum iterations reached
+64,2.6699999999999999,maximum iterations reached,100,0,maximum iterations reached,400,0,4.3032653932358056e-05,0,2.9670473060084083e-13,6.5397152173674527e-07,QP candidate rejected/status=maximum iterations reached
+74,1.6400000000000001,maximum iterations reached,100,0,maximum iterations reached,400,0,6.2734358080887911e-05,0,1.635822730254016e-14,4.6920109063858177e-07,QP candidate rejected/status=maximum iterations reached
+79,0,maximum iterations reached,100,0,solved inaccurate,400,0,1.2572104250527238e-05,0,1.6914030638584581e-13,8.5981995697280186e-07,QP candidate rejected/status=solved inaccurate
+84,2.98,solved inaccurate,100,0,maximum iterations reached,400,0,1.1670621136730674e-05,0,-4.081856259544784e-14,2.0442848765645122e-07,QP candidate rejected/status=maximum iterations reached
+85,4.6299999999999999,maximum iterations reached,100,0,maximum iterations reached,400,0,1.0641555744712004e-05,0,6.9685099053485451e-17,6.2192573728746012e-07,QP candidate rejected/status=maximum iterations reached
+90,2.9199999999999999,maximum iterations reached,100,0,solved inaccurate,400,0,1.2480065252213832e-05,2.3450777872427442e-06,8.4547635824642683e-14,6.1338057611052909e-07,QP candidate rejected/status=solved inaccurate
+99,0.70000000000000007,maximum iterations reached,100,0,solved inaccurate,400,0,1.279015349833941e-05,0,3.9354214699880269e-16,5.449374008135383e-07,QP candidate rejected/status=solved inaccurate

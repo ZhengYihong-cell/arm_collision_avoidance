@@ -4,6 +4,7 @@
  * @details Phase 5 离线运动学仿真；world/m、rad/rad/s、s/ms；不涉及动力学或硬件。
  */
 #pragma once
+#include <array>
 #include <filesystem>
 
 #include "arm_avoidance/common/types.hpp"
@@ -24,6 +25,7 @@ struct SimulationConfig {
 };
 /** @brief 固化场景；目标允许超出物理限位以验收保护，但起点须合法。 */
 struct SimulationScenario {
+    std::filesystem::path robot_config_directory;  ///< 空值沿用单 FR3，其他模型由 YAML 显式指定。
     std::string name;
     Eigen::VectorXd q_start, q_goal;
     std::vector<Obstacle> obstacles;
@@ -32,6 +34,14 @@ struct SimulationScenario {
 };
 /** @brief 当前姿态真实 FCL 有符号最小距离；penetration 为所有碰撞对最大深度。 */
 struct ClearanceSnapshot {
+    std::array<double, arm_avoidance::collision_category_count> category_m = [] {
+        std::array<double, arm_avoidance::collision_category_count> x;
+        x.fill(std::numeric_limits<double>::infinity());
+        return x;
+    }();
+    std::array<double, arm_avoidance::collision_category_count> category_h = category_m;
+    std::array<bool, arm_avoidance::collision_category_count> category_collision{};
+    std::vector<Eigen::Vector3d> tip_positions_world;
     double self_m = std::numeric_limits<double>::infinity();
     double environment_m = std::numeric_limits<double>::infinity();
     double self_h_m = std::numeric_limits<double>::infinity();
@@ -43,6 +53,10 @@ struct ClearanceSnapshot {
 /** @brief q/dq_actual 是调用前状态，q_next 和 post_* 证据是尝试积分后状态；STOP 时不积分。 */
 struct SimulationStepLog {
     arm_avoidance::SafetyDiagnostics numerical;  ///< 仅保存数值标量，不复制 CBF 向量。
+    std::array<std::size_t, arm_avoidance::collision_category_count> category_active{};
+    std::vector<std::string> active_pair_categories;
+    arm_avoidance::TimingStats stage_timing;
+    std::size_t qp_variables = 0, qp_rows = 0;
     std::size_t step = 0;
     double time_s = 0;
     Eigen::VectorXd q, q_next, dq_actual, dq_nominal, dq_safe;
@@ -57,6 +71,15 @@ struct SimulationStepLog {
 };
 /** @brief 整条轨迹摘要；最小距离/穿透检查包含起点和每个实际积分后姿态。 */
 struct SimulationResult {
+    std::array<double, arm_avoidance::collision_category_count> category_min_m =
+        ClearanceSnapshot{}.category_m;
+    std::array<double, arm_avoidance::collision_category_count> category_min_h =
+        ClearanceSnapshot{}.category_m;
+    std::array<double, arm_avoidance::collision_category_count> category_first_margin_s =
+        ClearanceSnapshot{}.category_m;
+    std::array<double, arm_avoidance::collision_category_count> category_first_collision_s =
+        ClearanceSnapshot{}.category_m;
+    std::array<std::size_t, arm_avoidance::collision_category_count> category_collision_states{};
     SimulationTermination termination = SimulationTermination::TIMEOUT;
     std::string reason;
     bool filtered = true;

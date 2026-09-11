@@ -1,0 +1,10 @@
+FR3 Kinematics Benchmark
+Platform: x86-64 development machine; NOT RK3588 results
+Threads: 1; warmup: 1000 per case; samples: 10000 per case
+Units: ms; preallocated Jacobian outputs; initialization excluded
+FK average=0.000568473 min=0.000549000 max=0.023312000 p50=0.000561000 p95=0.000590000 p99=0.000608000 ms
+FK + frame pose average=0.000627685 min=0.000604000 max=0.003927000 p50=0.000617000 p95=0.000660000 p99=0.000674000 ms
+FK + Jacobian average=0.000774216 min=0.000743000 max=0.006128000 p50=0.000774000 p95=0.000794000 p99=0.000812000 ms
+FK + point Jacobian average=0.000803171 min=0.000769000 max=0.004816000 p50=0.000799000 p95=0.000842000 p99=0.000880000 ms
+Checksum: 42729.788473337
+No hard-real-time or ARM64 performance claim.

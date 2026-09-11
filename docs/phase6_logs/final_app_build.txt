@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/dual_fr3_closed_loop_demo.dir/apps/dual_fr3_closed_loop_demo.cpp.o
+[2/2] Linking CXX executable apps/dual_fr3_closed_loop_demo

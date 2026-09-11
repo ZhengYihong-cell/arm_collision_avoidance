@@ -1,0 +1,21 @@
+completed=10 unfiltered_collisions=3 filtered_collisions=0
+completed=20 unfiltered_collisions=6 filtered_collisions=0
+completed=30 unfiltered_collisions=6 filtered_collisions=0
+completed=40 unfiltered_collisions=7 filtered_collisions=0
+completed=50 unfiltered_collisions=10 filtered_collisions=0
+completed=60 unfiltered_collisions=12 filtered_collisions=0
+completed=70 unfiltered_collisions=12 filtered_collisions=0
+completed=80 unfiltered_collisions=12 filtered_collisions=0
+completed=90 unfiltered_collisions=12 filtered_collisions=0
+completed=100 unfiltered_collisions=13 filtered_collisions=0
+seed=20260911 samples=100 start_collision_resamples=4
+unfiltered_collision_count=13 rate=0.13
+filtered_collision_count=0 rate=0
+GOAL_REACHED=80
+SAFE_STALL=20
+SAFETY_STOP=0
+TIMEOUT=0
+INVALID_STATE=0
+STOP_at_rebuild=0 STOP_at_update=0 max_iteration_stops=0 solved_inaccurate_stops=0
+initial_cases_with_h_below_minus_1e_minus4=1 filtered_cases_with_margin_violation=1 physical_limit_violations=0 max_slack_mps=8.02716e-07
+Statistics of a local safety filter, not global planning success.

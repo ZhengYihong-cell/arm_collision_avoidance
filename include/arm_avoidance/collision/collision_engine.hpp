@@ -58,6 +58,8 @@ class FclCollisionEngine final : public CollisionEngine {
    public:
     /** @brief 创建未初始化后端。 */
     FclCollisionEngine();
+    /** @brief 按显式类别过滤的树最小距离查询；不做穷举。 */
+    DistanceResult queryMinimumCategory(CollisionConstraintCategory) const;
     /** @brief 释放 manager 后再释放其对象。 */
     ~FclCollisionEngine() override;
     FclCollisionEngine(const FclCollisionEngine&) = delete;

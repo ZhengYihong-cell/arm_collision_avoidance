@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/search_phase6_scenarios.dir/tools/search_phase6_scenarios.cpp.o
+[2/2] Linking CXX executable apps/search_phase6_scenarios

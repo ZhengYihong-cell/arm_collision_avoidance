@@ -41,6 +41,9 @@ add_library(arm_avoidance_core STATIC
     src/collision/fcl_adapter.cpp
     src/config/collision_model_config.cpp
     src/model/pinocchio_robot_model.cpp
+    src/model/composite_robot_model.cpp
+    src/collision/composite_collision_model.cpp
+    src/config/robot_system_config.cpp
     src/config/config_loader.cpp
     src/safety/safety_filter.cpp
     src/safety/safety_candidate_verifier.cpp
@@ -212,5 +215,42 @@ if(BUILD_KINEMATIC_SIMULATION AND BUILD_TESTING)
   target_compile_options(test_${test} PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME ${test} COMMAND test_${test} "${CMAKE_CURRENT_SOURCE_DIR}")
   set_tests_properties(${test} PROPERTIES TIMEOUT 120)
+ endforeach()
+endif()
+
+# Phase 6 extends the same model/collision/filter/simulation pipeline.
+if(BUILD_KINEMATIC_SIMULATION AND BUILD_TESTING)
+ foreach(test IN ITEMS composite_robot_model dual_collision_engine dual_distance_gradients dual_safety_filter phase6_scenarios)
+  add_executable(test_${test} tests/test_${test}.cpp)
+  target_include_directories(test_${test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support" "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(test_${test} PRIVATE arm_avoidance_sim fcl)
+  target_compile_options(test_${test} PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME ${test} COMMAND test_${test} "${CMAKE_CURRENT_SOURCE_DIR}")
+  set_tests_properties(${test} PROPERTIES TIMEOUT 120)
+ endforeach()
+endif()
+
+if(BUILD_KINEMATIC_SIMULATION)
+ add_executable(search_phase6_scenarios EXCLUDE_FROM_ALL tools/search_phase6_scenarios.cpp)
+ add_executable(dual_fr3_closed_loop_demo apps/dual_fr3_closed_loop_demo.cpp)
+ foreach(app IN ITEMS search_phase6_scenarios dual_fr3_closed_loop_demo)
+  target_include_directories(${app} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+  target_link_libraries(${app} PRIVATE arm_avoidance_sim)
+  target_compile_definitions(${app} PRIVATE ARM_AVOIDANCE_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+  target_compile_options(${app} PRIVATE -Wall -Wextra -Wpedantic)
+ endforeach()
+endif()
+
+if(BUILD_KINEMATIC_SIMULATION)
+ foreach(app IN ITEMS dual_fr3_monte_carlo benchmark_dual_fr3_safety_filter benchmark_composite_robot_model)
+  if(app STREQUAL "dual_fr3_monte_carlo")
+   add_executable(${app} apps/${app}.cpp)
+  else()
+   add_executable(${app} benchmarks/${app}.cpp)
+  endif()
+  target_include_directories(${app} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+  target_link_libraries(${app} PRIVATE arm_avoidance_sim)
+  target_compile_definitions(${app} PRIVATE ARM_AVOIDANCE_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+  target_compile_options(${app} PRIVATE -Wall -Wextra -Wpedantic)
  endforeach()
 endif()

@@ -12,6 +12,7 @@
 
 #include "arm_avoidance/common/timing.hpp"
 #include "arm_avoidance/config/config_loader.hpp"
+#include "arm_avoidance/config/robot_system_config.hpp"
 #include "arm_avoidance/model/pinocchio_robot_model.hpp"
 #include "arm_avoidance/safety/cbf_constraint_builder.hpp"
 #include "arm_avoidance/safety/distance_constraint_builder.hpp"
@@ -34,13 +35,10 @@ bool SafetyFilter::ready() const noexcept { return static_cast<bool>(impl_); }
 void SafetyFilter::initialize(const std::string& path) {
     const auto dir = std::filesystem::path(path).parent_path();
     const auto config = ConfigLoader::loadSafetyConfig(path);
-    const auto rc = ConfigLoader::loadRobotConfig(dir / "robot.yaml");
-    auto model = std::make_unique<PinocchioRobotModel>();
-    model->initialize(rc.urdf_path);
+    auto system = loadRobotSystem(dir);
     auto collision = std::make_unique<FclCollisionEngine>();
-    collision->initialize(*model, loadCollisionModelConfig(dir / "collision_model.yaml",
-                                                           dir / "collision_pairs.yaml"));
-    initialize(std::move(model), std::move(collision),
+    collision->initialize(*system.model, system.collision);
+    initialize(std::move(system.model), std::move(collision),
                std::make_unique<OsqpEigenQpSolver>(config.solver), config);
 }
 void SafetyFilter::initialize(std::unique_ptr<RobotModel> model,

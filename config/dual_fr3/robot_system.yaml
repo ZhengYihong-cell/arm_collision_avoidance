@@ -1,0 +1,14 @@
+# 固定安装布局；顺序定义 q=[left,right]，基座不增加优化自由度。
+instances:
+  - name: left
+    model_config: ../fr3/robot.yaml
+    self_category: SELF_LEFT
+    base_pose_world:
+      position: [0.0, 0.35, 0.0]
+      orientation_xyzw: [0, 0, 0, 1]
+  - name: right
+    model_config: ../fr3/robot.yaml
+    self_category: SELF_RIGHT
+    base_pose_world:
+      position: [0.0, -0.35, 0.0]
+      orientation_xyzw: [0, 0, 0, 1]

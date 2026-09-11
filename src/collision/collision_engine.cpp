@@ -29,6 +29,12 @@ std::unique_ptr<Entry> entry(CollisionPrimitive p, bool robot) {
     e->object->setUserData(e.get());
     return e;
 }
+CollisionConstraintCategory category(const Entry& a, const Entry& b) {
+    if (!a.robot || !b.robot) return CollisionConstraintCategory::ROBOT_ENVIRONMENT;
+    if (a.primitive.robot_instance != b.primitive.robot_instance)
+        return CollisionConstraintCategory::INTER_ARM;
+    return a.primitive.self_category;
+}
 CollisionPrimitive obstaclePrimitive(const Obstacle& o) {
     if (o.id.empty() || !o.size.allFinite())
         throw std::invalid_argument("Invalid obstacle ID/size");
@@ -67,6 +73,7 @@ struct FclCollisionEngine::Impl {
         double threshold = 0;
         DistanceResult minimum;
         std::vector<DistanceResult> results;
+        int category_filter = -1;
     };
     static bool callback(fcl::CollisionObjectd* oa, fcl::CollisionObjectd* ob, void* data,
                          double& bound) {
@@ -78,6 +85,8 @@ struct FclCollisionEngine::Impl {
         auto* a = static_cast<Entry*>(oa->getUserData());
         auto* b = static_cast<Entry*>(ob->getUserData());
         const bool self = a->robot && b->robot;
+        if (q.category_filter >= 0 && q.category_filter != static_cast<int>(category(*a, *b)))
+            return false;
         if (self && !q.impl->filter.allows(a->primitive.owner_link, b->primitive.owner_link))
             return false;
         if ((!a->robot && b->robot) || (self && b->primitive.id < a->primitive.id)) {
@@ -85,6 +94,7 @@ struct FclCollisionEngine::Impl {
             std::swap(oa, ob);
         }
         auto result = detail::narrowDistance(*oa, *ob);
+        result.category = category(*a, *b);
         result.object_a = a->primitive.id;
         result.object_b = b->primitive.id;
         result.owner_link_a = a->primitive.owner_link;
@@ -190,6 +200,18 @@ void FclCollisionEngine::clearObstacles() {
     i.environment_manager.clear();
     i.environment.clear();
 }
+DistanceResult FclCollisionEngine::queryMinimumCategory(
+    CollisionConstraintCategory category) const {
+    auto& i = checked();
+    i.requireState();
+    Impl::Query q{&i, false, 0, {}, {}, static_cast<int>(category)};
+    if (category == CollisionConstraintCategory::ROBOT_ENVIRONMENT) {
+        if (!i.environment.empty())
+            i.robot_manager.distance(&i.environment_manager, &q, Impl::callback);
+    } else if (i.robot.size() > 1)
+        i.robot_manager.distance(&q, Impl::callback);
+    return q.minimum;
+}
 DistanceResult FclCollisionEngine::queryMinimumSelfDistance() const {
     auto& i = checked();
     i.requireState();
@@ -241,6 +263,7 @@ DistanceResult FclCollisionEngine::queryObjectPairDistance(const std::string& ai
         (self && !i.filter.allows(a->primitive.owner_link, b->primitive.owner_link)))
         throw std::invalid_argument("Illegal collision pair");
     auto d = detail::narrowDistance(*a->object, *b->object);
+    d.category = category(*a, *b);
     d.object_a = aid;
     d.object_b = bid;
     d.owner_link_a = a->primitive.owner_link;

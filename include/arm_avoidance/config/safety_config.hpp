@@ -23,6 +23,7 @@ struct SafetyConfig {
     double activation_distance_m = 0.10;
     double self_safe_distance_m = 0.02;
     double environment_safe_distance_m = 0.03;
+    double inter_arm_safe_distance_m = 0.03;  ///< 官方膨胀包络之间的额外 margin。
     double cbf_alpha = 5.0;
     double joint_limit_margin_rad = 0.05;
     double joint_limit_alpha = 5.0;

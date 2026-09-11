@@ -1,0 +1,35 @@
+completed=10 baseline_collision=6 filtered_collision=0
+completed=20 baseline_collision=12 filtered_collision=0
+completed=30 baseline_collision=18 filtered_collision=0
+completed=40 baseline_collision=24 filtered_collision=0
+completed=50 baseline_collision=32 filtered_collision=0
+completed=60 baseline_collision=38 filtered_collision=0
+completed=70 baseline_collision=44 filtered_collision=0
+completed=80 baseline_collision=51 filtered_collision=0
+completed=90 baseline_collision=56 filtered_collision=0
+completed=100 baseline_collision=60 filtered_collision=0
+seed=20260911 samples=100 collision_start_resamples=33 initial_inside_margin=11 unfiltered_any_collision=60 filtered_any_collision=0 physical_violations=0 max_slack=5.5613e-06
+GOAL_REACHED=41
+SAFE_STALL=37
+SAFETY_STOP=22
+TIMEOUT=0
+INVALID_STATE=0
+SELF_LEFT unfiltered_collision_cases=9 filtered_collision_cases=0
+SELF_RIGHT unfiltered_collision_cases=9 filtered_collision_cases=0
+INTER_ARM unfiltered_collision_cases=51 filtered_collision_cases=0
+ROBOT_ENVIRONMENT unfiltered_collision_cases=0 filtered_collision_cases=0
+primary_solves=116583 accepted_verified=116561 verified_suboptimal=1535 retry=663 retry_success=641 retry_failure=22 STOP_steps=22 dimension_changes=3898 rebuild=3998 rebuild_ratio=0.0342931645266
+CollisionEngine_ms n=116583 avg=0.187083502071 p50=0.176714 p95=0.299686 p99=0.386636 max=0.627809 gt1ms=0 gt5ms=0 gt10ms=0
+QP_ms n=116583 avg=0.057256938859 p50=0.011011 p95=0.233948 p99=0.572759 max=4.361371 gt1ms=471 gt5ms=0 gt10ms=0
+SafetyFilter_ms n=116583 avg=0.261472427326 p50=0.204888 p95=0.55586 p99=1.067341 max=5.016568 gt1ms=1408 gt5ms=1 gt10ms=0
+active_INTER_ARM n=116583 avg=5.31647838879 p50=0 p95=32 p99=49 max=88
+active_ROBOT_ENVIRONMENT n=116583 avg=0 p50=0 p95=0 p99=0 max=0
+active_SELF n=116583 avg=0 p50=0 p95=0 p99=0 max=0
+active_SELF_LEFT n=116583 avg=1.96388838853 p50=0 p95=21 p99=35 max=40
+active_SELF_RIGHT n=116583 avg=2.10842061021 p50=0 p95=17 p99=27 max=41
+active_total n=116583 avg=9.38878738753 p50=0 p95=36 p99=65 max=88
+distance_linearization_ms n=116583 avg=0.00992461756002 p50=2.2e-05 p95=0.040222 p99=0.068576 max=0.113642 gt1ms=0 gt5ms=0 gt10ms=0
+full_closed_loop_ms n=116583 avg=0.598448954282 p50=0.544104 p95=0.948537 p99=1.514239 max=5.610394 gt1ms=4865 gt5ms=7 gt10ms=0
+qp_rows n=116583 avg=32.7775747751 p50=14 p95=86 p99=144 max=190
+qp_variables n=116583 avg=23.3887873875 p50=14 p95=50 p99=79 max=102
+retry_step_ms n=663 avg=1.92229522172 p50=1.751188 p95=3.388042 p99=4.447358 max=5.016568 gt1ms=579 gt5ms=1 gt10ms=0

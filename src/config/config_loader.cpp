@@ -57,6 +57,9 @@ void SolverConfig::validate() const {
         throw std::invalid_argument("Invalid solver configuration");
 }
 void SafetyConfig::validate() const {
+    if (!std::isfinite(inter_arm_safe_distance_m) || inter_arm_safe_distance_m <= 0 ||
+        inter_arm_safe_distance_m > activation_distance_m)
+        throw std::invalid_argument("Invalid inter-arm distance");
     for (double v :
          {activation_distance_m, self_safe_distance_m, environment_safe_distance_m, cbf_alpha,
           joint_limit_margin_rad, joint_limit_alpha, slack_weight, stop_slack_threshold_mps})
@@ -73,6 +76,8 @@ SafetyConfig ConfigLoader::loadSafetyConfig(const std::filesystem::path& path) {
     const auto y = YAML::LoadFile(path.string());
     const auto s = y["safety"], solver = y["solver"];
     SafetyConfig c;
+    if (s["inter_arm_safe_distance_m"])
+        c.inter_arm_safe_distance_m = s["inter_arm_safe_distance_m"].as<double>();
     c.activation_distance_m = s["activation_distance_m"].as<double>();
     c.self_safe_distance_m = s["self_safe_distance_m"].as<double>();
     c.environment_safe_distance_m = s["environment_safe_distance_m"].as<double>();

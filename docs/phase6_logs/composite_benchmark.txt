@@ -1,0 +1,8 @@
+checksum=313.961
+checksum=620.852
+checksum=31392.9
+checksum=62081.9
+iterations=100000
+all_tip_framePose_us single=0.02854754 dual=0.11147875 ratio=3.90502123826
+all_tip_pointJacobian_us single=0.11684065 dual=0.49893414 ratio=4.27021023933
+updateKinematics_us single=0.55899598 dual=1.23465822 ratio=2.20870679607

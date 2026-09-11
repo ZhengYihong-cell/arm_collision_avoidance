@@ -15,8 +15,10 @@ DistanceLinearization DistanceConstraintBuilder::build(const DistanceResult& d,
     out.distance_result = d;
     out.gradient = Eigen::RowVectorXd::Zero(model.nv());
     out.signed_clearance_m = signedClearance(d);
-    out.safe_distance_m =
-        d.is_self_collision ? config.self_safe_distance_m : config.environment_safe_distance_m;
+    out.safe_distance_m = d.category == CollisionConstraintCategory::INTER_ARM
+                              ? config.inter_arm_safe_distance_m
+                              : (d.is_self_collision ? config.self_safe_distance_m
+                                                     : config.environment_safe_distance_m);
     out.h = out.signed_clearance_m - out.safe_distance_m;
     out.recovery_mode = d.in_collision;
     if (!d.normal_valid || (!d.in_collision && !d.nearest_points_valid) ||

@@ -1,0 +1,5 @@
+# 仅控制数值接受与重试；不修改 safety.yaml 的安全数学。
+solver:
+  candidate_feasibility_tolerance: 1.0e-5
+  robust_retry: true
+  retry_max_iterations: 400

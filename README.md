@@ -1,6 +1,6 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 5.1 — Safety QP Numerical Robustness**。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 6 — Dual FR3 Unified 14-DOF Collision Avoidance**。
 Phase 0/1/2/3/3.1/4 已完成。独立仿真库已将关节空间 nominal、SafetyFilter、Euler 积分和真实 FCL 步后检查组成闭环；不涉及动力学或硬件。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
@@ -157,4 +157,23 @@ python3 tools/analyze_phase5_1.py .
 
 Monte Carlo 逐步 CSV 现在写入 `.cache/phase5_1/`，全部 100 例保留；旧 `.cache/phase5/` 可继续作历史对照。
 见 [数值策略](docs/phase5_1_qp_robustness.md) 与 [完整验收、原 14 STOP 对照及性能](docs/phase5_1_acceptance.md)。
-完成 Phase 5.1 后停止，不进入双臂或硬件。
+Phase 5.1 验收结果作为 Phase 6 的数值策略基线保留。
+
+## Phase 6 — 统一双臂 FR3
+
+一个 CompositeRobotModel、一个 CollisionEngine、一个 SafetyFilter 和包含 14 维关节速度的统一 QP，
+同时处理左右 self、inter-arm 和环境约束。固定安装基座位姿来自 `config/dual_fr3/robot_system.yaml`，
+两臂复用原官方 URDF/coarse geometry/SRDF。原 5.1 候选验证与重试策略保持。
+
+```bash
+./build/apps/dual_fr3_closed_loop_demo config/dual_fr3/scenarios/inter_arm_crossing.yaml
+./build/apps/dual_fr3_monte_carlo 100
+python3 tools/analyze_phase6.py .
+./build/apps/benchmark_dual_fr3_safety_filter 5
+./build/apps/benchmark_composite_robot_model 100000
+```
+
+五个固化场景在 `config/dual_fr3/scenarios/`，完整 CSV 在 `.cache/phase6/`；
+CSV 保留两个 world tip、14D q/nominal/safe、每对 active category、分类型距离与数值诊断。
+[架构与坐标约定](docs/phase6_dual_fr3.md)；[完整验收、Monte Carlo、性能和限制](docs/phase6_acceptance.md)。
+Phase 6 完成后停止，不进入 ROS/Gazebo、真机、人形或 RK3588。

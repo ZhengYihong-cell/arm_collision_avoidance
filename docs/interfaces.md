@@ -185,3 +185,12 @@ CSV 时间和状态对齐规则、全部单位见 [Phase 5](phase5_closed_loop.m
 最终接受还需允许的后端状态，因此显式 infeasible 即使携带有限向量也 STOP。
 `primary_verification` 和 `verification` 分别保存主候选及最终候选的原始残差；旧 CBF slack 显示字段仍投影至零，
 接受判据使用未投影原值。QP 重建计数仍指主求解；retry_used 单独表示额外冷启动。
+
+## Phase 6 组合模型与分类
+
+`CompositeRobotModel` 实现同一 RobotModel，实例 q/v offset 由列表生成。frame/point Jacobian 使用全局 world，
+其他实例的列精确为零；不应在调用层给子模型单独更新状态。`loadRobotSystem(directory)` 返回已初始化模型、
+组合碰撞配置、tip列表和reference q；模型类型只在初始化入口区分。
+`DistanceResult.category` 及 primitive.robot_instance/self_category 为显式元数据；is_self_collision 保持两端均机器人语义。
+`queryMinimumCategory` 为 FCL 树查询。`SimulationScenario.robot_config_directory` 空值保持原单臂路径，
+YAML 指定时相对于场景文件解析。SimulationStepLog 记录每类计数及所有 pair 的标签，旧 CSV 前部列继续保留。

@@ -1,0 +1,52 @@
+nq=14 nv=14 joint_names: left/joint1 left/joint2 left/joint3 left/joint4 left/joint5 left/joint6 left/joint7 right/joint1 right/joint2 right/joint3 right/joint4 right/joint5 right/joint6 right/joint7
+left base_position=   0 0.35    0 base_xyzw=0 0 0 1
+start=              0 -0.785398163397               0  -2.35619449019               0   1.57079632679  0.785398163397
+goal=     0.623339702 -0.0431884200074   0.357169969912   -1.65282235321  -0.631931933942    1.96907544405   0.855104713532
+right base_position=    0 -0.35     0 base_xyzw=0 0 0 1
+start=              0 -0.785398163397               0  -2.35619449019               0   1.57079632679  0.785398163397
+goal=           0.08 -0.705398163397            0.08  -2.27619449019            0.08   1.65079632679  0.865398163397
+Unfiltered:
+SELF_LEFT min_m=0.184282052304 min_h=0.164282052304 collision_states=0 first_margin_s=inf first_collision_s=inf
+SELF_RIGHT min_m=0.184282052304 min_h=0.164282052304 collision_states=0 first_margin_s=inf first_collision_s=inf
+INTER_ARM min_m=0.39507162162 min_h=0.36507162162 collision_states=0 first_margin_s=inf first_collision_s=inf
+ROBOT_ENVIRONMENT min_m=-0.0324690620442 min_h=-0.0624690620442 collision_states=123 first_margin_s=0.29 first_collision_s=0.55
+SELF min_m=inf min_h=inf collision_states=0 first_margin_s=inf first_collision_s=inf
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=9.02 goal_error_rad=0.01997330388
+min_self_m=0.1842820523 min_environment_m=-0.03246906204 min_self_h_m=0.1642820523 min_environment_h_m=-0.06246906204
+self_collision_states=0 environment_collision_states=123 penetration_states=123 margin_below_minus_1e_minus4_states=190 first_violation_time_s=0.29 first_penetration_time_s=0.55 physical_limit_violations=0
+joint_path_rad=1.433236716 tip_path_m=0.4833024812 interventions=0 max_intervention_rad_s=0 mean_intervention_rad_s=0 max_slack_mps=0
+dimension_changes=0 rebuild_count=0 same_dimension_updates=0 rebuild_ratio=0
+iterations avg=0 p95=0 p99=0 max=0
+SafetyFilter_ms avg=0 p50=0 p95=0 p99=0 max=0
+full_step_without_CSV_ms avg=0.3969189878 p50=0.403316 p95=0.438865 p99=0.449614 max=0.558367
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=26.320751
+Filtered:
+SELF_LEFT min_m=0.1842820523 min_h=0.1642820523 collision_states=0 first_margin_s=inf first_collision_s=inf
+SELF_RIGHT min_m=0.1842820523 min_h=0.1642820523 collision_states=0 first_margin_s=inf first_collision_s=inf
+INTER_ARM min_m=0.3939439854 min_h=0.3639439854 collision_states=0 first_margin_s=inf first_collision_s=inf
+ROBOT_ENVIRONMENT min_m=0.03010643491 min_h=0.0001064349128 collision_states=0 first_margin_s=inf first_collision_s=inf
+SELF min_m=inf min_h=inf collision_states=0 first_margin_s=inf first_collision_s=inf
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=9.35 goal_error_rad=0.01997987139
+min_self_m=0.1842820523 min_environment_m=0.03010643491 min_self_h_m=0.1642820523 min_environment_h_m=0.0001064349128
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=1.459615703 tip_path_m=0.5278466939 interventions=168 max_intervention_rad_s=0.165078474 mean_intervention_rad_s=0.01856203339 max_slack_mps=2.802646783e-07
+dimension_changes=12 rebuild_count=13 same_dimension_updates=922 rebuild_ratio=0.01390374332
+iterations avg=9.551871658 p95=20 p99=36 max=82
+SafetyFilter_ms avg=0.1753128299 p50=0.169201 p95=0.216226 p99=0.227729 max=0.316397
+full_step_without_CSV_ms avg=0.5424511583 p50=0.552339 p95=0.604484 p99=0.621376 max=0.831978
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=28.116522
+primary_solves=935 accepted_verified=935 verified_suboptimal=0 retry=0 retry_success=0 retry_failure=0 STOP_steps=0 dimension_changes=12 rebuild=13 rebuild_ratio=0.0139037433155
+CollisionEngine_ms n=935 avg=0.153218032086 p50=0.158271 p95=0.167913 p99=0.173859 max=0.206369 gt1ms=0 gt5ms=0 gt10ms=0
+QP_ms n=935 avg=0.0162235946524 p50=0.00511 p95=0.037315 p99=0.057261 max=0.128347 gt1ms=0 gt5ms=0 gt10ms=0
+SafetyFilter_ms n=935 avg=0.175312829947 p50=0.169201 p95=0.216226 p99=0.227729 max=0.316397 gt1ms=0 gt5ms=0 gt10ms=0
+active_INTER_ARM n=935 avg=0 p50=0 p95=0 p99=0 max=0
+active_ROBOT_ENVIRONMENT n=935 avg=2.47914438503 p50=0 p95=8 p99=8 max=8
+active_SELF n=935 avg=0 p50=0 p95=0 p99=0 max=0
+active_SELF_LEFT n=935 avg=0 p50=0 p95=0 p99=0 max=0
+active_SELF_RIGHT n=935 avg=0 p50=0 p95=0 p99=0 max=0
+active_total n=935 avg=2.47914438503 p50=0 p95=8 p99=8 max=8
+distance_linearization_ms n=935 avg=0.00194216363636 p50=1.6e-05 p95=0.006041 p99=0.006247 max=0.014839 gt1ms=0 gt5ms=0 gt10ms=0
+full_closed_loop_ms n=935 avg=0.542451158289 p50=0.552339 p95=0.604484 p99=0.621376 max=0.831978 gt1ms=0 gt5ms=0 gt10ms=0
+qp_rows n=935 avg=18.9582887701 p50=14 p95=30 p99=30 max=30
+qp_variables n=935 avg=16.479144385 p50=14 p95=22 p99=22 max=22
+DUAL FR3 KINEMATIC SIMULATION ONLY

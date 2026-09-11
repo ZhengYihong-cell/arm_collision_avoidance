@@ -1,0 +1,372 @@
+UpdateCTestConfiguration  from :/home/zyh/Projects/arm_collision_avoidance/build/DartConfiguration.tcl
+Parse Config file:/home/zyh/Projects/arm_collision_avoidance/build/DartConfiguration.tcl
+Test project /home/zyh/Projects/arm_collision_avoidance/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: types
+
+1: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_types
+1: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+1: Test timeout computed to be: 1500
+1: Types: defaults, 7/14/15 DOF, nq/nv, command separation, B -> A: PASSED
+ 1/24 Test  #1: types ............................   Passed    0.02 sec
+test 2
+      Start  2: foundation
+
+2: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_foundation "/home/zyh/Projects/arm_collision_avoidance/environment.yml"
+2: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+2: Test timeout computed to be: 1500
+2: Foundation: timer, YAML errors, abstract interfaces, fail-explicit filter: PASSED
+ 2/24 Test  #2: foundation .......................   Passed    0.01 sec
+test 3
+      Start  3: dependency_smoke
+
+3: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/dependency_smoke
+3: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+3: Test timeout computed to be: 1500
+3: ========================================
+3: arm_collision_avoidance dependency smoke
+3: ========================================
+3:
+3: Eigen             : OK
+3: FCL               : OK
+3: Pinocchio         : OK
+3: yaml-cpp          : OK
+3: OsqpEigen         : OK
+3:
+3: FCL sphere distance
+3: -------------------
+3: expected           : 0.100000 m
+3: actual             : 0.100000 m
+3: nearest A          : [0.100000 0.000000 0.000000]
+3: nearest B          : [0.200000 0.000000 0.000000]
+3: normal B -> A      : [-1.000000  0.000000  0.000000]
+3: nearest order      : A/B and reversed B/A verified
+3:
+3: ALL CHECKS PASSED
+ 3/24 Test  #3: dependency_smoke .................   Passed    0.01 sec
+test 4
+      Start  4: fr3_robot_model
+
+4: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_fr3_robot_model "/home/zyh/Projects/arm_collision_avoidance/config/fr3/robot.yaml"
+4: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+4: Test timeout computed to be: 1500
+4: Official joint position/velocity limits: PASS
+4: Zero q: invalid; joint4: 0 > -0.1169; joint6: 0 < 0.4398
+4: FD frame: link8, epsilon=1.000000000e-07, tolerance=1.000000000e-06
+4: Frame linear column errors: [7.296849691e-16 6.545596902e-10 7.946742183e-16 9.835383587e-10 2.041671791e-16 7.072769649e-11 0.000000000e+00]
+4: Frame linear max error: 9.835383587e-10
+4: Point column errors: [8.680525235e-11 6.431804354e-10 2.000123665e-10 1.529091007e-09 1.916160192e-10 6.391080765e-11 9.195782294e-11]
+4: Point max error: 1.529091007e-09
+4: Frame angular column errors: [9.853543537e-10 9.451712985e-10 2.033317963e-11 1.815127184e-09 1.554714638e-15 5.838658446e-10 1.181615916e-09]
+4: Frame angular max error: 1.815127184e-09
+4: FD frame: link3, epsilon=1.000000000e-07, tolerance=1.000000000e-06
+4: Frame linear column errors: [4.010479640e-16 3.007941621e-10 0.000000000e+00 0.000000000e+00 0.000000000e+00 0.000000000e+00 0.000000000e+00]
+4: Frame linear max error: 3.007941621e-10
+4: Point column errors: [5.358014414e-12 5.792749662e-10 3.673829436e-10 0.000000000e+00 0.000000000e+00 0.000000000e+00 0.000000000e+00]
+4: Point max error: 5.792749662e-10
+4: Frame angular column errors: [1.557899056e-15 3.965696660e-10 1.495067505e-15 0.000000000e+00 0.000000000e+00 0.000000000e+00 0.000000000e+00]
+4: Frame angular max error: 3.965696660e-10
+4: Reference q legal; nq=7 nv=7; FK finite; frame=6x7 point=3x7
+4: skew, exception contracts, cache lifecycle, intermediate link: PASS
+4: FR3 ROBOT MODEL CHECKS PASSED
+ 4/24 Test  #4: fr3_robot_model ..................   Passed    0.02 sec
+test 5
+      Start  5: fr3_model_asset
+
+5: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_fr3_model_asset "/home/zyh/Projects/arm_collision_avoidance/config/fr3/robot.yaml"
+5: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+5: Test timeout computed to be: 1500
+5: FR3 asset: standalone URDF, joint1..joint7, nq=7 nv=7: PASS
+ 5/24 Test  #5: fr3_model_asset ..................   Passed    0.01 sec
+test 6
+      Start  6: collision_primitives
+
+6: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_collision_primitives "/home/zyh/Projects/arm_collision_avoidance"
+6: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+6: Test timeout computed to be: 120
+6: sphere/sphere, sphere/box, cylinder/sphere: distances, swapped witnesses, B -> A PASS
+6: Overlapping spheres: distance_m=0 pair= /  owners= /
+6: nearest_A=0.075     0     0
+6: nearest_B=0.075     0     0
+6: normal_B_to_A=-1 -0 -0 normal_valid=1 nearest_points_valid=0 collision=1 penetration_m=0.05
+6: Primitive and pair-filter checks PASS
+ 6/24 Test  #6: collision_primitives .............   Passed    0.01 sec
+test 7
+      Start  7: fr3_collision_engine
+
+7: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_fr3_collision_engine "/home/zyh/Projects/arm_collision_avoidance"
+7: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+7: Test timeout computed to be: 120
+7: Reference self result:
+7: distance_m=0.184282052304 pair=link2_sc_cylinder_0 / link5_sc_cylinder_0 owners=link2 / link5
+7: nearest_A=-2.09580127043e-07  5.91498931536e-08              0.423
+7: nearest_B=-2.09581665678e-07  5.91500298968e-08     0.607282052303
+7: normal_B_to_A= 8.34935107986e-12 -7.42031933825e-13                 -1 normal_valid=1 nearest_points_valid=1 collision=0 penetration_m=0
+7: Transform validation: 50 q x 30 primitives, max_position=0 max_rotation=1.76422656797e-15
+7: Environment deterministic: far=16.6247900241 near=0.005 moved=0.105 PASS
+7: Environment lifecycle, exceptions, reference checks PASS
+ 7/24 Test  #7: fr3_collision_engine .............   Passed    0.02 sec
+test 8
+      Start  8: collision_broadphase
+
+8: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_collision_broadphase "/home/zyh/Projects/arm_collision_avoidance"
+8: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+8: Test timeout computed to be: 120
+8: Full-model collision primitive-pair occurrences link0/link5=26
+8: Full-model collision primitive-pair occurrences link0/link6=51
+8: Full-model collision primitive-pair occurrences link0/link7=61
+8: Full-model collision primitive-pair occurrences link1/link5=42
+8: Full-model collision primitive-pair occurrences link1/link6=52
+8: Full-model collision primitive-pair occurrences link1/link7=83
+8: Full-model collision primitive-pair occurrences link2/link5=40
+8: Full-model collision primitive-pair occurrences link2/link7=47
+8: seed=20260911 configurations=500
+8: Self safe=460 collision=40
+8: Environment safe=391 collision=109
+8: Minimum distance / identity (ties allowed): mismatches=0 max_error=0
+8: Active thresholds 0 and 0.10: mismatches=0 total_returned_pairs=5555
+8: Broad-phase vs brute-force PASS
+8: First 500: self safe=460 collision=40 environment safe=391 collision=109
+8: Full official model positive self-distance samples=460
+ 8/24 Test  #8: collision_broadphase .............   Passed    0.22 sec
+test 9
+      Start  9: collision_assets
+
+9: Test command: /home/zyh/miniconda3/envs/arm_avoid/bin/python3 "/home/zyh/Projects/arm_collision_avoidance/tests/test_collision_assets.py" "/home/zyh/Projects/arm_collision_avoidance" "/home/zyh/Projects/arm_collision_avoidance/build/apps/fr3_collision_info"
+9: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+9: Test timeout computed to be: 60
+9: SRDF regular file, both manifests and pair provenance hashes: PASS
+9: Independent XML -> YAML transform check: 1.3877787807814457e-17 2.718345674301793e-16 PASS
+9: Relocated YAML+URDF, broken 16 mesh URIs, no ROS/cache environment: PASS
+ 9/24 Test  #9: collision_assets .................   Passed    0.07 sec
+test 10
+      Start 10: fr3_collision_semantics
+
+10: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_fr3_collision_semantics "/home/zyh/Projects/arm_collision_avoidance"
+10: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+10: Test timeout computed to be: 30
+10: Official disable_collisions=23 runtime relevant=20 enabled owner pairs=8
+10: Full / relevant YAML vs TinyXML2 SRDF: mismatches=0
+10: link0 / link1 / Adjacent / effective=1
+10: link0 / link2 / Never / effective=1
+10: link0 / link3 / Never / effective=1
+10: link0 / link4 / Never / effective=1
+10: link1 / link2 / Adjacent / effective=1
+10: link1 / link3 / Never / effective=1
+10: link1 / link4 / Never / effective=1
+10: link2 / link3 / Adjacent / effective=1
+10: link2 / link4 / Never / effective=1
+10: link2 / link6 / Never / effective=1
+10: link3 / link4 / Adjacent / effective=1
+10: link3 / link5 / Never / effective=1
+10: link3 / link6 / Never / effective=1
+10: link3 / link7 / Never / effective=1
+10: link4 / link5 / Adjacent / effective=1
+10: link4 / link6 / Never / effective=1
+10: link4 / link7 / Never / effective=1
+10: link4 / link8 / Never / effective=0
+10: link5 / link6 / Adjacent / effective=1
+10: link5 / link7 / Never / effective=1
+10: link6 / link7 / Adjacent / effective=1
+10: link6 / link8 / Default / effective=0
+10: link7 / link8 / Adjacent / effective=0
+10: Reference closest enabled pair:
+10: distance_m=0.184282052304 pair=link2_sc_cylinder_0 / link5_sc_cylinder_0 owners=link2 / link5
+10: nearest_A=-2.09580127043e-07  5.91498931536e-08              0.423
+10: nearest_B=-2.09581665678e-07  5.91500298968e-08     0.607282052303
+10: normal_B_to_A= 8.34935107986e-12 -7.42031933825e-13                 -1 normal_valid=1 nearest_points_valid=1 collision=0 penetration_m=0
+10: Key disabled/enabled pairs, absent link8 primitives, runtime filtering: PASS
+10/24 Test #10: fr3_collision_semantics ..........   Passed    0.01 sec
+test 11
+      Start 11: distance_gradients
+
+11: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_distance_gradients "/home/zyh/Projects/arm_collision_avoidance"
+11: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+11: Test timeout computed to be: 120
+11: self physical separation_delta=1.70130694419e-06 closing_delta=-1.70129435489e-06 PASS
+11: self sample=1 pair=link0_sc_sphere_1/link7_sc_sphere_1 d=0.043721592385 max_abs=7.75074338044e-10
+11: self sample=2 pair=link1_sc_sphere_1/link5_sc_sphere_4 d=0.0197527819842 max_abs=4.55019133483e-10
+11: self sample=3 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0836379778787 max_abs=4.57870907855e-10
+11: self sample=4 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0948925694519 max_abs=3.45327426376e-10
+11: self sample=5 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0934756874594 max_abs=8.86611423168e-10
+11: self sample=6 pair=link1_sc_sphere_1/link5_sc_sphere_4 d=0.0443156655564 max_abs=5.24119858625e-10
+11: self sample=7 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0942670856681 max_abs=5.55544679703e-10
+11: self sample=8 pair=link0_sc_sphere_1/link6_sc_sphere_1 d=0.0566120068617 max_abs=4.11095602004e-10
+11: self sample=9 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0784808130133 max_abs=3.45386566569e-10
+11: self sample=10 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0904404798685 max_abs=2.9081181907e-10
+11: self sample=11 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0994524140415 max_abs=2.14467728299e-10
+11: self sample=12 pair=link2_sc_sphere_1/link5_sc_sphere_4 d=0.0944963099409 max_abs=6.5740013433e-10
+11: self sample=13 pair=link0_sc_sphere_1/link6_sc_sphere_1 d=0.0601891167674 max_abs=4.56602866628e-10
+11: self sample=14 pair=link2_sc_sphere_1/link5_sc_sphere_1 d=0.0833005965508 max_abs=8.66804461541e-10
+11: self sample=15 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0543406958882 max_abs=2.68838562523e-10
+11: self sample=16 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0230401669834 max_abs=2.59751192777e-10
+11: self sample=17 pair=link0_sc_sphere_1/link6_sc_sphere_2 d=0.0911480606069 max_abs=7.68318519917e-10
+11: self sample=18 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0667143313528 max_abs=4.14071082977e-10
+11: self sample=19 pair=link2_sc_sphere_1/link7_sc_sphere_1 d=0.0863244223668 max_abs=6.25608009841e-10
+11: self sample=20 pair=link1_sc_sphere_1/link7_sc_sphere_1 d=0.0544250140345 max_abs=4.1382119953e-10
+11: self count=20 max=8.86611423168e-10 mean_all_140_columns=1.69910910102e-10 witness_switch=0 (a priori separated sphere family)
+11: environment pair=link7_sc_sphere_5/phase4_static_sphere d=0.04
+11: per_joint_abs=5.37902500319e-11 7.33416105625e-10 1.52303669676e-10 9.46375811051e-10 2.25978388779e-10  2.0641334475e-10 1.51749120214e-10 max=9.46375811051e-10
+11: physical separation delta=2.21716929279e-06 closing delta=-2.21714026251e-06 PASS
+11: Distance gradient acceptance PASS
+11/24 Test #11: distance_gradients ...............   Passed    0.02 sec
+test 12
+      Start 12: cbf_constraints
+
+12: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_cbf_constraints "/home/zyh/Projects/arm_collision_avoidance"
+12: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+12: Test timeout computed to be: 120
+12: joint=4 lower=-2.62 upper=-0.2
+12: joint=6 lower=0.2 upper=4.18
+12: CBF algebra/configuration/joint-bound tests PASS
+12/24 Test #12: cbf_constraints ..................   Passed    0.01 sec
+test 13
+      Start 13: qp_solver
+
+13: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_qp_solver "/home/zyh/Projects/arm_collision_avoidance"
+13: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+13: Test timeout computed to be: 120
+13: slack status=solved iterations=19 residual=3.11209e-07
+13: Deterministic QP A-G, general Hessian PASS
+13/24 Test #13: qp_solver ........................   Passed    0.02 sec
+test 14
+      Start 14: safety_filter
+
+14: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_safety_filter "/home/zyh/Projects/arm_collision_avoidance"
+14: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+14: Test timeout computed to be: 120
+14: environment status=WARNING reason=accepted optimal / solved iter=98 residual=2.98882497494e-07
+14: environment active=5 objective_error=1.34786294716e-07 max_slack=4.51021928326e-07
+14: one-step actual_h=0.00999499999883 predicted_h=0.00999499992501 error=7.38243147169e-11
+14: safe-away error=1.01878114302e-09
+14: invalid obstacle snapshot STOP reason=Incomplete obstacle update
+14: self near status=WARNING reason=accepted optimal / solved iter=85 residual=0
+14: self active=17 slack=1.28052307647e-06
+14: penetration status=CRITICAL slack=7.57467689794e-06
+14: joint=4 filter_status=SAFE output=-0.200000818733 isolated_qp=-0.200000818733
+14: joint=6 filter_status=SAFE output=0.199999508761 isolated_qp=0.200000818733
+14: NaN q STOP reason=Invalid robot state/nominal command
+14: dq dimension STOP reason=Invalid robot state/nominal command
+14: nominal inf STOP reason=Invalid robot state/nominal command
+14: physical position limit STOP reason=Invalid robot state/nominal command
+14: invalid normal STOP reason=Invalid normal/distance linearization: link2_sc_cylinder_0 / link5_sc_cylinder_0
+14: QP failure STOP reason=QP candidate rejected/status=injected failure
+14: QP invalid successful candidate STOP reason=QP candidate rejected/status=
+14: impossible joint bounds STOP reason=Impossible joint-limit velocity bounds
+14: excess slack STOP reason=QP candidate rejected/status=solved
+14: SafetyFilter end-to-end and failure tests PASS
+14/24 Test #14: safety_filter ....................   Passed    0.02 sec
+test 15
+      Start 15: safety_candidate_verifier
+
+15: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_safety_candidate_verifier "/home/zyh/Projects/arm_collision_avoidance"
+15: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+15: Test timeout computed to be: 120
+15: Candidate verifier A-I PASS
+15/24 Test #15: safety_candidate_verifier ........   Passed    0.01 sec
+test 16
+      Start 16: qp_robustness
+
+16: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_qp_robustness "/home/zyh/Projects/arm_collision_avoidance"
+16: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+16: Test timeout computed to be: 120
+16: Numerical candidate and retry injection PASS
+16/24 Test #16: qp_robustness ....................   Passed    0.03 sec
+test 17
+      Start 17: closed_loop_simulator
+
+17: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_closed_loop_simulator "/home/zyh/Projects/arm_collision_avoidance"
+17: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+17: Test timeout computed to be: 120
+17: Closed loop STOP/no-clamp/actual-feedback/goal-speed/CSV tests PASS
+17/24 Test #17: closed_loop_simulator ............   Passed    0.03 sec
+test 18
+      Start 18: phase5_scenarios
+
+18: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_phase5_scenarios "/home/zyh/Projects/arm_collision_avoidance"
+18: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+18: Test timeout computed to be: 120
+18: free_space GOAL_REACHED h_self=0.164282 h_env=inf interventions=0
+18: environment_avoidance GOAL_REACHED h_self=0.164282 h_env=0.000106294 interventions=168
+18: self_collision_avoidance GOAL_REACHED h_self=0.000397057 h_env=inf interventions=72
+18: joint_limit SAFE_STALL h_self=0.164282 h_env=inf interventions=100
+18: local_trap SAFE_STALL h_self=0.164282 h_env=1.28909e-07 interventions=1141
+18: Five fixed scenarios PASS
+18/24 Test #18: phase5_scenarios .................   Passed    0.87 sec
+test 19
+      Start 19: phase5_discrete_safety
+
+19: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_phase5_discrete_safety "/home/zyh/Projects/arm_collision_avoidance"
+19: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+19: Test timeout computed to be: 120
+19: environment_avoidance dt=0.01 steps=935 min_self_h=0.164282 min_env_h=0.000106294 path=1.44488 interventions=168
+19: environment_avoidance dt=0.005 steps=1872 min_self_h=0.164282 min_env_h=5.58607e-05 path=1.4448 interventions=338
+19: self_collision_avoidance dt=0.01 steps=1023 min_self_h=0.000397057 min_env_h=inf path=2.10181 interventions=72
+19: self_collision_avoidance dt=0.005 steps=2047 min_self_h=0.00037059 min_env_h=inf path=2.10173 interventions=144
+19: 100/200Hz penetration=0, h<-1e-4 count=0, no physical limit violations PASS
+19/24 Test #19: phase5_discrete_safety ...........   Passed    1.04 sec
+test 20
+      Start 20: composite_robot_model
+
+20: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_composite_robot_model "/home/zyh/Projects/arm_collision_avoidance"
+20: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+20: Test timeout computed to be: 120
+20: left/link8 linear=9.83538358668e-10 angular=1.81512718382e-09 point=8.9929874768e-10
+20: right/link8 linear=9.83538358668e-10 angular=1.81512718382e-09 point=8.9929874768e-10
+20: left/link8 linear=9.83538358668e-10 angular=1.81512718382e-09 point=8.9929874768e-10
+20: right/link8 linear=9.83538358668e-10 angular=1.73926865726e-09 point=1.2879484028e-09
+20: Composite model PASS
+20/24 Test #20: composite_robot_model ............   Passed    0.02 sec
+test 21
+      Start 21: dual_collision_engine
+
+21: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_dual_collision_engine "/home/zyh/Projects/arm_collision_avoidance"
+21: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+21: Test timeout computed to be: 120
+21: dual_q=500 minimum_mismatch=0 active_mismatch=0 max_error=0 cross_pairs=900
+21: SELF_LEFT active_pair_checks=2690
+21: SELF_RIGHT active_pair_checks=3225
+21: INTER_ARM active_pair_checks=6368
+21/24 Test #21: dual_collision_engine ............   Passed    0.61 sec
+test 22
+      Start 22: dual_distance_gradients
+
+22: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_dual_distance_gradients "/home/zyh/Projects/arm_collision_avoidance"
+22: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+22: Test timeout computed to be: 120
+22: valid_samples=20 epsilon=1e-07 max_error=9.51612677547e-10 mean_column_error=1.41893766384e-10 mean_sample_max_error=6.31923247063e-10 block_signs_FCL=PASS
+22/24 Test #22: dual_distance_gradients ..........   Passed    0.03 sec
+test 23
+      Start 23: dual_safety_filter
+
+23: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_dual_safety_filter "/home/zyh/Projects/arm_collision_avoidance"
+23: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+23: Test timeout computed to be: 120
+23: Unified_QP=14 verified_steps=1101 coupled_interarm_row=PASS
+23/24 Test #23: dual_safety_filter ...............   Passed    0.73 sec
+test 24
+      Start 24: phase6_scenarios
+
+24: Test command: /home/zyh/Projects/arm_collision_avoidance/build/apps/test_phase6_scenarios "/home/zyh/Projects/arm_collision_avoidance"
+24: Working Directory: /home/zyh/Projects/arm_collision_avoidance/build
+24: Test timeout computed to be: 120
+24: dual_free_space 100Hz GOAL_REACHED inter_m=0.4 min_h=0.37 path=0.224539 interventions=0 rebuild=1
+24: baseline cross first_margin=1.81 first_collision=1.95 min_m=-0.0683835
+24: inter_arm_crossing 100Hz GOAL_REACHED inter_m=0.030137 min_h=0.000137042 path=2.66744 interventions=177 rebuild=60
+24: inter_arm_crossing 200Hz GOAL_REACHED min_h=7.22046e-05 path=2.66714 interventions=355 rebuild=61
+24: simultaneous_self_interarm 100Hz GOAL_REACHED inter_m=0.0300015 min_h=1.46393e-06 path=2.6898 interventions=489 rebuild=72
+24: simultaneous_self_interarm 200Hz GOAL_REACHED min_h=6.09345e-07 path=2.68973 interventions=979 rebuild=76
+24: dual_environment 100Hz GOAL_REACHED inter_m=0.393944 min_h=0.363944 path=1.45962 interventions=168 rebuild=13
+24: dual_trap 100Hz SAFE_STALL inter_m=0.39495 min_h=0.36495 path=0.806854 interventions=1141 rebuild=7
+24: Fixed dual scenarios PASS penetration=0 physical=0 unverified=0
+24/24 Test #24: phase6_scenarios .................   Passed    6.92 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =  10.76 sec

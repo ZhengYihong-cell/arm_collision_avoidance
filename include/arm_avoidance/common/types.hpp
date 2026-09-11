@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "arm_avoidance/common/collision_category.hpp"
 #include "arm_avoidance/common/qp_diagnostics.hpp"
 
 namespace arm_avoidance {
@@ -77,6 +78,7 @@ struct Obstacle {
  * 穿透时 nearest_points_valid=false，最近点字段保存 FCL 接触位置，不能当成分离表面见证点。
  */
 struct DistanceResult {
+    CollisionConstraintCategory category = CollisionConstraintCategory::SELF;  ///< 显式实例类别。
     std::string object_a;                                         ///< 对象 A 的稳定标识。
     std::string object_b;                                         ///< 对象 B 的稳定标识。
     double distance_m = std::numeric_limits<double>::infinity();  ///< 表面距离，m。
@@ -91,7 +93,7 @@ struct DistanceResult {
     std::string owner_link_b;           ///< 机器人 owner link，环境对象为空。
     bool object_a_is_robot = false;     ///< 显式端点归属，不根据顺序猜测。
     bool object_b_is_robot = false;     ///< 环境端点 Jacobian 为零。
-    bool is_self_collision = false;  ///< true 表示机器人内部对象对，不表示已穿透。
+    bool is_self_collision = false;  ///< 两端均属于机器人（含跨实例）；具体类别见 category。
 };
 
 /** @brief Phase 4 局部约束状态；不表示连续时间或真实硬件安全证明。 */
