@@ -54,10 +54,17 @@ int main(int argc, char** argv) {
             std::cout << p.id << " owner=" << p.owner_link << " frame=" << p.frame_name
                       << " shape=" << (p.type == CollisionShapeType::SPHERE ? "sphere" : "cylinder")
                       << " radius=" << p.radius_m << " length=" << p.length_m << '\n';
-        std::cout << "Disabled pairs (same-owner automatic):\n";
-        for (const auto& p : cc.disabled_pairs)
+        const auto effective = effectiveDisabledPairs(cc);
+        std::cout << "Collision semantics: "
+                  << (cc.pair_source_type == "official_srdf" ? "Official SRDF"
+                                                             : cc.pair_source_type)
+                  << "\nSRDF path: " << cc.srdf_path.string() << "\nSRDF SHA256: " << cc.srdf_sha256
+                  << "\nOfficial disabled owner-pair count: " << cc.disabled_pairs.size()
+                  << "\nEffective disabled owner-pair count: " << effective.size()
+                  << "\nEffective disabled pairs (same-owner automatic):\n";
+        for (const auto& p : effective)
             std::cout << p.link_a << " / " << p.link_b << " reason=" << p.reason << '\n';
-        std::cout << "Reference self minimum:\n";
+        std::cout << "Reference self minimum (closest enabled pair):\n";
         print(engine.queryMinimumSelfDistance());
         for (const auto& d : engine.queryActiveDistances(0)) {
             std::cout << "Reference self contact:\n";

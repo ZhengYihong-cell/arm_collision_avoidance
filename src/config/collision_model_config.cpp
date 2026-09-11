@@ -7,6 +7,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <cmath>
+#include <map>
 #include <stdexcept>
 
 #include "arm_avoidance/collision/collision_model.hpp"
@@ -17,6 +18,15 @@ CollisionPairFilter::CollisionPairFilter(const std::vector<DisabledCollisionPair
             throw std::invalid_argument("Disabled pair requires owners and reason");
         disabled_.insert(std::minmax(p.link_a, p.link_b));
     }
+}
+std::vector<DisabledCollisionPair> effectiveDisabledPairs(const CollisionModelConfig& config) {
+    std::set<std::string> owners;
+    for (const auto& p : config.primitives) owners.insert(p.owner_link);
+    std::vector<DisabledCollisionPair> result;
+    for (const auto& pair : config.disabled_pairs) {
+        if (owners.count(pair.link_a) && owners.count(pair.link_b)) result.push_back(pair);
+    }
+    return result;
 }
 bool CollisionPairFilter::allows(const std::string& a, const std::string& b) const {
     return a != b && disabled_.count(std::minmax(a, b)) == 0;
@@ -74,11 +84,30 @@ CollisionModelConfig loadCollisionModelConfig(const std::filesystem::path& path,
         }
         c.primitives.push_back(p);
     }
-    const auto disabled = YAML::LoadFile(pairs.string())["disabled_pairs"];
+    const auto pair_yaml = YAML::LoadFile(pairs.string());
+    const auto provenance = pair_yaml["source"];
+    c.pair_source_type = provenance["type"].as<std::string>();
+    c.srdf_sha256 = provenance["srdf_sha256"].as<std::string>();
+    const auto srdf = provenance["srdf_path"].as<std::string>();
+    if (c.pair_source_type.empty() || srdf.empty() || c.srdf_sha256.size() != 64 ||
+        provenance["upstream_tag"].as<std::string>() != c.upstream_tag ||
+        provenance["upstream_commit"].as<std::string>() != c.upstream_commit)
+        throw std::invalid_argument("Collision geometry/semantics provenance mismatch");
+    c.srdf_path = (std::filesystem::absolute(pairs).parent_path() / srdf).lexically_normal();
+    const auto disabled = pair_yaml["disabled_pairs"];
     if (!disabled.IsSequence()) throw std::invalid_argument("Expected disabled_pairs sequence");
-    for (const auto& n : disabled)
-        c.disabled_pairs.push_back({n["link_a"].as<std::string>(), n["link_b"].as<std::string>(),
-                                    n["reason"].as<std::string>()});
+    std::map<std::pair<std::string, std::string>, std::string> canonical;
+    for (const auto& n : disabled) {
+        auto a = n["link_a"].as<std::string>(), b = n["link_b"].as<std::string>();
+        const auto reason = n["reason"].as<std::string>();
+        if (a.empty() || b.empty() || a == b || reason.empty())
+            throw std::invalid_argument("Invalid disabled pair");
+        if (b < a) std::swap(a, b);
+        if (!canonical.emplace(std::make_pair(a, b), reason).second)
+            throw std::invalid_argument("Duplicate canonical disabled pair");
+    }
+    for (const auto& entry : canonical)
+        c.disabled_pairs.push_back({entry.first.first, entry.first.second, entry.second});
     (void)CollisionPairFilter(c.disabled_pairs);
     return c;
 }

@@ -26,11 +26,11 @@
 ## Phase 3 距离层测量
 
 x86 暂定目标：update+self 的 p99 <0.5 ms，update+self+简单环境的 p99 <1.0 ms。
-实际两模式结果见 phase3_acceptance.md：每项预热 1000、采样 10000，单线程、三个静态环境物体。
+采用官方 SRDF 后的两模式结果见 phase3_1_acceptance.md：每项预热 1000、采样 10000，单线程、三个静态环境物体。
 reference q 与固定 seed 的 256 姿态序列分开记录。query-only 项的 FK/几何更新放在计时外，
 组合项包含更新；解析、geometry 创建不计时，active 返回结果的分配/排序在计时内。
 
-当前完整 coarse 模型随机集全部检测到自碰撞，因此 minimum 查询常在零距离早停；
-这是真实工作负载特征，不代表所有无碰撞姿态的查询上界。额外用原样 link0/link7 几何子集
-验证正距离剪枝，但它只是测试 fixture，不替代正式 inventory 或性能数据。
-这些数字不含 CBF/QP/通信，不证明完整控制周期或 RK3588 性能。
+原 Phase 3 的过滤缺少官方 SRDF 语义，因此旧 500/500 collision 及对应早停性能不能作为
+完整官方模型的结果。Phase 3.1 对 reference 和相同 seed 的 random 序列重新测量，验收使用
+完整 30 primitive 模型中的正距离样本，不依赖 link0/link7 子集。性能只针对当前 x86 工作负载，
+不证明完整控制周期、硬实时上界或 RK3588 性能。

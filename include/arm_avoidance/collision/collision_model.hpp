@@ -32,14 +32,22 @@ struct DisabledCollisionPair {
 };
 /** @brief 离线生成、启动读取的碰撞配置；不含 mesh。 */
 struct CollisionModelConfig {
-    std::vector<CollisionPrimitive> primitives;         ///< 初始化创建的 primitives。
-    std::vector<DisabledCollisionPair> disabled_pairs;  ///< 包括直接相邻 links。
-    std::string source_robot;                           ///< 来源型号。
-    std::string upstream_tag;                           ///< 来源 tag。
-    std::string upstream_commit;                        ///< 固定完整 SHA。
-    std::string sc_urdf_sha256;                         ///< 原始生成资产哈希。
+    std::vector<CollisionPrimitive> primitives;  ///< 初始化创建的 primitives。
+    std::vector<DisabledCollisionPair>
+        disabled_pairs;            ///< 完整官方语义，可包含没有 primitive 的 link。
+    std::string source_robot;      ///< 来源型号。
+    std::string upstream_tag;      ///< 来源 tag。
+    std::string upstream_commit;   ///< 固定完整 SHA。
+    std::string sc_urdf_sha256;    ///< 原始生成资产哈希。
+    std::string pair_source_type;  ///< 禁用语义来源，例如 official_srdf。
+    std::filesystem::path srdf_path;  ///< 固化 SRDF 来源位置；运行时只作信息展示，不读取 XML。
+    std::string srdf_sha256;        ///< 官方 generated SRDF 的字节哈希。
     double safety_inflation_m = 0;  ///< 已包含的安全膨胀，运行时不可重复添加。
 };
+/** @brief 返回两端均为实际 primitive owner 的禁用对；保留 reason，无几何的 link 不报错。
+ * @details 仅在初始化或信息展示时调用；不修改完整配置，保持机器人无关。
+ */
+std::vector<DisabledCollisionPair> effectiveDisabledPairs(const CollisionModelConfig& config);
 /** @brief 使用规范排序 pair 保证 (A,B)==(B,A)，同 owner 自动过滤。 */
 class CollisionPairFilter {
    public:

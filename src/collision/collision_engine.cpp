@@ -116,19 +116,17 @@ void FclCollisionEngine::initialize(RobotModel& model, const CollisionModelConfi
     if (config.primitives.empty()) throw std::invalid_argument("Empty robot collision model");
     auto candidate = std::make_unique<Impl>();
     candidate->model = &model;
-    candidate->filter = CollisionPairFilter(config.disabled_pairs);
-    std::unordered_set<std::string> ids, owners;
+    // 验证完整语义，但只让两端都有 primitive 的 pair 进入 runtime filter。
+    (void)CollisionPairFilter(config.disabled_pairs);
+    candidate->filter = CollisionPairFilter(effectiveDisabledPairs(config));
+    std::unordered_set<std::string> ids;
     for (const auto& p : config.primitives) {
         if (p.id.empty() || p.owner_link.empty() || !ids.insert(p.id).second ||
             !model.frameExists(p.frame_name))
             throw std::invalid_argument("Invalid primitive ID/owner/frame");
-        owners.insert(p.owner_link);
         candidate->robot.push_back(entry(p, true));
         candidate->robot_manager.registerObject(candidate->robot.back()->object.get());
     }
-    for (const auto& p : config.disabled_pairs)
-        if (!owners.count(p.link_a) || !owners.count(p.link_b))
-            throw std::invalid_argument("Disabled pair owner missing");
     candidate->robot_manager.setup();
     candidate->environment_manager.setup();
     impl_ = std::move(candidate);

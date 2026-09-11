@@ -1,6 +1,6 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 3 — FR3 CollisionEngine / FCL Distance Layer**。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 3.1 — FR3 官方 SRDF 自碰撞过滤语义**。
 Phase 1/2 已通过；本阶段实现官方 FR3/Arm3R coarse primitive 碰撞距离，尚未实现碰撞安全过滤，不能下发 safe command。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
@@ -108,6 +108,7 @@ Pinocchio 4.1 使用新头文件 pinocchio/multibody.hpp。CMake 优先查找已
 本阶段结束后停止，不进入 Phase 4、CBF、QP、ROS2/Gazebo、真机、双臂或 RK3588 部署。
 
 Phase 3 的 sphere/cylinder 配置已经固化，可直接运行。官方几何包含 0.03 m 安全膨胀，
-参考姿态 link1/link3 envelope 有真实重叠，本阶段未将该非相邻 pair 加入忽略表。
+coarse 几何必须与官方 SRDF disable_collisions 语义一起使用。原先仅过滤邻接 link 的
+语义不完整；目前完整保留 23 条官方定义，实际生效 20 对，参考 q 不碰撞。
 距离不是外壳实测间隙，穿透时检查 normal_valid/nearest_points_valid。
-详见 [Phase 3 设计](docs/phase3_collision_engine.md) 与 [验收](docs/phase3_acceptance.md)。
+详见 [Phase 3 设计](docs/phase3_collision_engine.md) 与 [当前验收](docs/phase3_1_acceptance.md)。

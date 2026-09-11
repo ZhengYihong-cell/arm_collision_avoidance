@@ -26,6 +26,17 @@ sc=root/'models/fr3/generated/fr3_sc.urdf'
 config=json.loads((root/'config/fr3/collision_model.yaml').read_text());xml=ET.parse(sc).getroot()
 assert hashlib.sha256(sc.read_bytes()).hexdigest()==config['source']['generated_sc_urdf_sha256']
 assert config['source']['safety_inflation_m']==.03
+srdf=root/'models/fr3/generated/fr3.srdf'
+assert srdf.is_file() and not srdf.is_symlink()
+srdf_hash=hashlib.sha256(srdf.read_bytes()).hexdigest()
+pair_config=json.loads((root/'config/fr3/collision_pairs.yaml').read_text())
+assert pair_config['source']['srdf_sha256']==srdf_hash
+assert pair_config['source']['type']=='official_srdf'
+for name in ['model_manifest.yaml','collision_model_manifest.yaml']:
+    manifest={key:json.loads(value) for key,value in (line.split(': ',1) for line in (root/'models/fr3'/name).read_text().splitlines() if line)}
+    assert manifest['srdf_sha256']==srdf_hash
+    assert manifest['self_collision_semantics']=='official_generated_srdf'
+print('SRDF regular file, both manifests and pair provenance hashes: PASS')
 max_position=max_rotation=0.
 for p in config['collision_objects']:
     name,kind,index=p['id'].rsplit('_',2);index=int(index)

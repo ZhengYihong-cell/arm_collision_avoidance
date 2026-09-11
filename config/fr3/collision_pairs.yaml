@@ -1,39 +1,127 @@
 {
+  "source": {
+    "type": "official_srdf",
+    "robot": "fr3",
+    "upstream_tag": "2.9.0",
+    "upstream_commit": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
+    "srdf_path": "../../models/fr3/generated/fr3.srdf",
+    "srdf_sha256": "63bc99235724ee234a591b21b70faf0650fbb59c9d631b34ef0fde25f8465f9a"
+  },
   "disabled_pairs": [
     {
       "link_a": "link0",
       "link_b": "link1",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link0",
+      "link_b": "link2",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link0",
+      "link_b": "link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link0",
+      "link_b": "link4",
+      "reason": "Never"
     },
     {
       "link_a": "link1",
       "link_b": "link2",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link1",
+      "link_b": "link3",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link1",
+      "link_b": "link4",
+      "reason": "Never"
     },
     {
       "link_a": "link2",
       "link_b": "link3",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link2",
+      "link_b": "link4",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link2",
+      "link_b": "link6",
+      "reason": "Never"
     },
     {
       "link_a": "link3",
       "link_b": "link4",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link3",
+      "link_b": "link5",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link3",
+      "link_b": "link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link3",
+      "link_b": "link7",
+      "reason": "Never"
     },
     {
       "link_a": "link4",
       "link_b": "link5",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link4",
+      "link_b": "link6",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link4",
+      "link_b": "link7",
+      "reason": "Never"
+    },
+    {
+      "link_a": "link4",
+      "link_b": "link8",
+      "reason": "Never"
     },
     {
       "link_a": "link5",
       "link_b": "link6",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link5",
+      "link_b": "link7",
+      "reason": "Never"
     },
     {
       "link_a": "link6",
       "link_b": "link7",
-      "reason": "directly connected kinematic neighbors"
+      "reason": "Adjacent"
+    },
+    {
+      "link_a": "link6",
+      "link_b": "link8",
+      "reason": "Default"
+    },
+    {
+      "link_a": "link7",
+      "link_b": "link8",
+      "reason": "Adjacent"
     }
   ]
 }

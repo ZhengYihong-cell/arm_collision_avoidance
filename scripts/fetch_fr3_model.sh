@@ -79,6 +79,7 @@ args=(--no-ee --no-prefix)
 if [[ "$mode" == --with-sc ]]; then args+=(--with-sc); fi
 /usr/bin/python3 scripts/create_urdf.py "${args[@]}" fr3
 test -s urdfs/fr3.urdf
+test -s urdfs/fr3.srdf
 GENERATOR
 
 # 只解析 XML 验证结构和版本特征，不修改官方输出，也不加载任何 mesh 或碰撞对象。
@@ -87,6 +88,10 @@ import sys,hashlib,shutil,json,datetime
 from pathlib import Path
 import xml.etree.ElementTree as ET
 upstream,project=map(Path,sys.argv[1:3]); sha=sys.argv[3]; with_sc=sys.argv[4]=="--with-sc"
+srdf_source=upstream/'urdfs/fr3.srdf'
+srdf_root=ET.parse(srdf_source).getroot()
+if srdf_root.tag!='robot' or srdf_root.get('name')!='fr3' or not srdf_root.findall('disable_collisions'):
+    raise SystemExit('ERROR: Invalid official generated SRDF')
 source=upstream/'urdfs/fr3.urdf'
 root=ET.parse(source).getroot()
 if root.tag!='robot' or root.get('name')!='fr3': raise SystemExit('ERROR: Expected robot fr3')
@@ -110,6 +115,11 @@ filename='fr3_sc.urdf' if with_sc else 'fr3.urdf'
 if with_sc and set(x for x in links if x.endswith('_sc')) != {f'link{i}_sc' for i in range(8)}: raise SystemExit('ERROR: Unexpected coarse links')
 target=project/'models/fr3/generated'/filename;target.parent.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(source,target)
+srdf_target=project/'models/fr3/generated/fr3.srdf'
+if srdf_target.is_symlink(): raise SystemExit('ERROR: SRDF must be a regular file')
+shutil.copyfile(srdf_source,srdf_target)
+srdf_digest=hashlib.sha256(srdf_target.read_bytes()).hexdigest()
+print('Generated SRDF SHA256:',srdf_digest)
 digest=hashlib.sha256(target.read_bytes()).hexdigest()
 print('Generated URDF SHA256:',digest)
 metadata={'robot':'fr3','hardware_name':'Arm3R','upstream_repository':'https://github.com/frankarobotics/franka_description.git',
@@ -117,10 +127,19 @@ metadata={'robot':'fr3','hardware_name':'Arm3R','upstream_repository':'https://g
           'end_effector':False,'prefix':False,'self_collision_geometry':with_sc,'gazebo':False,'ros2_control':False,
           'generated_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
           'generation_method':'official scripts/create_urdf.py --no-ee --no-prefix '+('--with-sc ' if with_sc else '')+'fr3',
-          'xacro_executable':'/opt/ros/humble/bin/xacro','ros_runtime_dependency':False}
+          'xacro_executable':'/opt/ros/humble/bin/xacro','ros_runtime_dependency':False,
+          'generated_srdf':'generated/fr3.srdf','srdf_sha256':srdf_digest,
+          'self_collision_semantics':'official_generated_srdf'}
 # JSON 标量也是合法 YAML；避免为生成工具添加 PyYAML 或任何 Conda 依赖。
 manifest=''.join(k+': '+json.dumps(v,ensure_ascii=False)+'\n' for k,v in metadata.items())
 (project/'models/fr3'/('collision_model_manifest.yaml' if with_sc else 'model_manifest.yaml')).write_text(manifest)
+# 两个 manifest 指向同一官方 SRDF；只更新相关语义字段，保留各自 URDF 的哈希和生成记录。
+for name in ['model_manifest.yaml','collision_model_manifest.yaml']:
+    existing=project/'models/fr3'/name
+    if existing.exists():
+        values={key:json.loads(value) for key,value in (line.split(': ',1) for line in existing.read_text().splitlines() if line)}
+        values.update(generated_srdf='generated/fr3.srdf',srdf_sha256=srdf_digest,self_collision_semantics='official_generated_srdf')
+        existing.write_text(''.join(key+': '+json.dumps(value,ensure_ascii=False)+'\n' for key,value in values.items()))
 licences=project/'models/fr3/upstream';licences.mkdir(parents=True,exist_ok=True)
 for name in ['LICENSE','NOTICE']:
     if (upstream/name).is_file():shutil.copyfile(upstream/name,licences/name)
@@ -134,3 +153,5 @@ echo 'Official sources unchanged. Generated URDF is a standalone regular file.'
 if [[ "$MODE" == --with-sc ]]; then
     /usr/bin/python3 "$PROJECT_ROOT/scripts/extract_fr3_collision_model.py" --project "$PROJECT_ROOT"
 fi
+
+/usr/bin/python3 "$PROJECT_ROOT/scripts/extract_fr3_collision_pairs.py" --project "$PROJECT_ROOT"

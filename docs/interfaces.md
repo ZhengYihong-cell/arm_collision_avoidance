@@ -1,7 +1,7 @@
 # 公共接口契约
 
 所有类型位于 `arm_avoidance`，长度 m、旋转关节 rad/rad/s、状态时间 s、性能统计 ms。
-空间数据默认属于 world frame。Phase 3 已实现真实 RobotModel 与 CollisionEngine；安全过滤和控制系统仍未完成。
+空间数据默认属于 world frame。Phase 3.1 已实现真实 RobotModel 与采用官方 SRDF 过滤的 CollisionEngine；安全过滤和控制系统仍未完成。
 
 ## actual、nominal、safe 三者分离
 
@@ -102,7 +102,13 @@ pairs，包括碰撞，阈值含边界。返回容器及字符串可能分配，
 
 `CollisionPrimitive.local_pose` 表示相对 frame_name 的局部位姿，虽复用 Pose3d 字段名，
 此处 position_world/orientation_world 的参考系是父 frame；后端显式与 frame world pose 相乘。
-`CollisionPairFilter` 以排序后的 owner pair 去重，同 owner 自动过滤，配置禁用项必须附 reason。
+`CollisionPairFilter` 以排序后的 owner pair 为键，同 owner 自动过滤。FR3 的其他禁用项来自
+官方 generated SRDF，保留原始 reason，禁止从碰撞结果自动补充。YAML 读取时规范化 A/B，
+重复 canonical pair、空 reason 或来源版本与 geometry 不一致均拒绝。
+`CollisionModelConfig.disabled_pairs` 保留完整 SRDF 集合；`effectiveDisabledPairs(config)`
+只选取两端均有 primitive 的项，缺少几何的 link8 不报错。23 条官方记录当前生效 20 对。
+`pair_source_type`、`srdf_path`、`srdf_sha256` 记录语义来源；路径相对 pair YAML 解析，
+不要求运行时 SRDF 文件存在，不进行实时 XML 解析。仅邻接过滤不是完整 FR3 模型语义。
 
 
 `CbfConstraint` 只存 `gradient`、`lower_bound` 与 `distance_result`，约定

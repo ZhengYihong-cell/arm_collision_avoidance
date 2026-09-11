@@ -14,3 +14,6 @@ generated_at_utc: "2026-09-11T08:05:37.973843+00:00"
 generation_method: "official scripts/create_urdf.py --no-ee --no-prefix fr3"
 xacro_executable: "/opt/ros/humble/bin/xacro"
 ros_runtime_dependency: false
+generated_srdf: "generated/fr3.srdf"
+srdf_sha256: "63bc99235724ee234a591b21b70faf0650fbb59c9d631b34ef0fde25f8465f9a"
+self_collision_semantics: "official_generated_srdf"

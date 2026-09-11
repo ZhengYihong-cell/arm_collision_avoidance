@@ -1,4 +1,4 @@
-# Phase 3：FR3 CollisionEngine / FCL Distance Layer
+# Phase 3.1：FR3 CollisionEngine 与官方 SRDF 过滤语义
 
 本阶段实现独立的几何距离层，输入实际 q 和 world 障碍物，输出真实 narrow-phase 距离、
 最近点/接触和 active primitive pairs；不调用 point Jacobian，不计算距离导数或安全速度。
@@ -17,6 +17,25 @@
 link 局部坐标。四元数 xyzw 明确转换；link7_sc 的 pi/4 不能漏掉。运行时继续加载 Phase 2
 无 *_sc 的 URDF。JSON 形式的输出是合法 YAML，避免给系统生成工具或 Conda 添加依赖。
 独立资产测试用旋转矩阵重算组合变换，另将 mesh URI 全部破坏后实际运行，证明无 mesh 依赖。
+
+## 官方 self-collision pair 语义
+
+FR3 coarse geometry 必须与同一官方提交生成 SRDF 的 disable_collisions 定义一起使用。
+仅忽略同 owner/直接相邻 link 是不完整的模型语义。官方 fr3.srdf 含 23 条定义，提取器
+extract_fr3_collision_pairs.py 用 ElementTree 原样保留 link1/link2/reason，canonicalize 后
+输出 collision_pairs.yaml。source 记录 official_srdf、tag、commit、SRDF 路径及 SHA256。
+不读取碰撞结果，不从随机采样或参考 q 自动补充 ignore pair。
+
+完整配置保留 23 对；运行时根据实际 primitive owners 取交集，当前 link0..link7 生效 20 对。
+涉及 link8 的 3 对完整保留但不进入 runtime filter，不因 link8 没有 primitive 报错。
+28 个不同 owner 无向组合中仍有 8 对 enabled，未把全部非相邻 link 禁掉。
+初始化后不读取 SRDF；源路径仅用于来源展示，所以只部署 YAML+运动学 URDF 仍可运行。
+
+独立一致性测试用 C++ TinyXML2 直接解析生成 SRDF，对比经 yaml-cpp 读取的配置，验证
+完整/relevant pair 集合及 reason 无遗漏/人工新增。TinyXML2 只链接测试，不成为新的核心
+解析依赖。关键 Never 对 link1/link3、link3/link5、link5/link7 双向均禁用；link0/link5、
+link1/link7 等官方未禁用对保持启用。大阈值实际查询还验证所有 enabled owner pair 都能出现，
+同时无官方 disabled pair 进入 narrow-phase 查询结果。
 
 ## 初始化和周期更新
 
@@ -37,8 +56,8 @@ Sphere size=[r,0,0]，Box=[全长x,全长y,全长z]，Capsule=[r,圆柱段长,0]
 ## Broad phase 与 narrow phase
 
 DynamicAABBTree 通过包围盒距离下界剪枝，真正被访问的合法叶子 pair 才调用 FCL narrow
-phase。owner filter 以无向排序 pair 为键，同 owner 自动忽略，直接父子由离线 URDF 提取。
-当前只有 7 对直接相邻禁用项，每项有 reason；没有静默忽略非相邻接触。
+phase。owner filter 以无向排序 pair 为键，同 owner 自动忽略，其余来自官方 SRDF。
+当前实际生效 20 对，每项保留官方 reason；没有从碰撞结果人工添加过滤项。
 
 Minimum 查询 callback 只将非负最小距离作为 pruning bound，达到零可早停。
 Active 查询不能使用不断收紧的 minimum bound，也不能在碰撞时停止；它保持固定 threshold，
@@ -49,8 +68,9 @@ Active 查询不能使用不断收紧的 minimum bound，也不能在碰撞时�
 
 500 个固定 seed=20260911 的真实限位随机姿态同时验证 self/environment/combined minimum、
 最近 pair identity（允许同距离 tie），以及 threshold 0/.10 的全部 active pair 集合。
-由于完整 coarse 随机集均检测到碰撞，额外用未改变尺寸的 link0/link7 子集验证正距离剪枝。
-这个子集仅为测试 fixture，不改变正式模型或过滤配置。
+正式完整模型必须实际包含正距离 self-distance 样本。旧 link0/link7 子集补充已移除，
+不再用子集代替完整模型验证；若前 500 个样本全部自碰撞，则按同一随机序列扩展到 2000，
+若仍全部碰撞则验收失败并报告 owner 统计，不自动改 geometry 或禁用表。
 
 ## 最近点、法向和穿透
 
@@ -64,21 +84,24 @@ contact position，nearest_points_valid=false；contact normal 可靠时 normal_
 同心球等法向不唯一的退化情况明确 normal_valid=false。纯数值接触而 FCL 没提供接触证据时，
 distance=0、normal/points 无效，不能把默认零向量当有效方向。后续消费端必须处理这些标志。
 
-## 参考姿态的非相邻接触
+## 修正之前的误判解释
 
-官方参考测试 q 合法不等于无碰撞。实际 link1_sc_sphere_1 与 link3_sc_sphere_2 的中心距
-约 .136030235975 m，半径各 .09 m，和为 .18 m，因此膨胀 envelope 穿透 .043969764025 m。
-两球半径在官方 Xacro 中均为 .06+.03；去掉膨胀的这两个 coarse 球间距为 .016030235975 m。
-后者只是原始 coarse 球的几何比较，不能解释为真实外壳实测间隙。它说明膨胀足以导致当前接触。
-本阶段没有修改半径、参考 q 或非相邻 ignore list。所有随机样本检测到碰撞是如实报告的
-coarse/filter 结果，不是算法“安全”结论；具体 owner 接触统计记录在验收日志。
+原 Phase 3 未加载官方 SRDF，将 link1/link3 的 coarse 几何重叠当作有效自碰撞 pair，
+因而得到 reference collision 和 500/500 collision。那些结果来自不完整过滤，不能再称为
+官方模型的真实自碰撞结果或据此判断机器人姿态安全性。
+
+官方 SRDF 将 link1/link3、link3/link5、link5/link7 明确标记 Never。本次按模型来源修复
+语义，没有改变几何半径/局部变换、0.03 m 膨胀或参考 q。修正后参考姿态最小自距离为
+0.184282052304 m，closest enabled pair 为 link2/link5，不碰撞。若以后官方 enabled pair
+在参考 q 下穿透，应输出对象/owner/深度并停止分析，禁止为了通过验收追加 ignore pair。
 
 ## 性能与下一阶段边界
 
 两模式 benchmark 每项预热 1000、采样 10000、单线程，分别报告 update/self/environment/
 组合/active 的均值和百分位。geometry/文件解析只在计时前，active 返回分配和排序计入时间。
-不承诺 FCL 内部和结果字符串完全零分配，不承诺硬实时。minimum=0 早停的工作负载限制需
-与性能数字一起解释，完整数据见 phase3_acceptance.md；无 RK3588 测量。
+不承诺 FCL 内部和结果字符串完全零分配，不承诺硬实时。官方 filter 改变候选数、active
+数量及 minimum 早停行为，因此全部重测，以 phase3_1_acceptance.md 为当前基准；旧 Phase 3
+性能记录不代表完整官方语义下的性能。没有 RK3588 测量。
 
 Active pairs 提供未来构建 CBF 约束所需的距离和所属 link 信息，但本阶段不连接 Jacobian、
 不计算 d_dot 或 n^T(JA-JB)，不实现 CBF、QP、SafetyFilter 控制、ROS2/Gazebo、真机或双臂。

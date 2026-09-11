@@ -56,7 +56,8 @@ URDF 仍保留 `package://franka_description/meshes/...` visual/collision 引用
 extract_fr3_collision_model.py 仅提取 *_sc 中 20 个 sphere 和 10 个 cylinder，保留官方
 1 cylinder + 2 spheres 表示，不合并 capsule。link7_sc 的固定 yaw=pi/4 等变换与 collision
 origin 离线组合到 owner link 坐标系。collision_model.yaml 包含来源/SHA 与每个对象尺寸。
-collision_pairs.yaml 从 URDF 直接父子关系生成 7 对禁用项，无额外非相邻禁用项。
+collision_pairs.yaml 在 Phase 3.1 修正为从官方 generated SRDF 提取完整禁用语义，保留 reason；
+此前从 URDF 只生成邻接禁用项的规则不完整，不能用于完整 FR3 自碰撞判断。
 
 官方 fr3 Xacro 的 safety_distance 默认 0.03 m，franka_robot/franka_arm 实际将其加入
 coarse radius。输出半径依次出现 .09/.055/.08/.07/.06 m，圆柱段长度保持官方原值。
@@ -64,3 +65,17 @@ coarse radius。输出半径依次出现 .09/.055/.08/.07/.06 m，圆柱段长�
 原始 URDF 中 mesh URI 保留，但提取器明确忽略普通 link 的 mesh，运行时不读取它们。
 
 upstream 源码未修改；ROS/xacro、系统 Python、ament prefix 都只属于离线生成工具链。
+
+## Phase 3.1 官方 generated SRDF
+
+官方 create_urdf.py 在相同 --no-ee --no-prefix --with-sc fr3 命令中同时生成 fr3.srdf。
+该文件原样复制为 models/fr3/generated/fr3.srdf，非 symlink；SHA256：
+`63bc99235724ee234a591b21b70faf0650fbb59c9d631b34ef0fde25f8465f9a`。
+model_manifest.yaml 和 collision_model_manifest.yaml 均记录此 SRDF 路径、SHA256 及
+self_collision_semantics=official_generated_srdf。
+
+self collision disable-pair semantics **来自官方 generated SRDF**。标准库 ElementTree
+提取全部 23 条 disable_collisions，canonical pair 保留原始 reason；当前 owner 范围中生效
+20 对，涉及 link8 的 3 对保留在配置但不进入 runtime filter。没有手写 allowed collision
+matrix、按碰撞结果补充 pair、改变几何尺寸或移除原有 0.03 m safety inflation。
+C++ TinyXML2 测试独立读取原始 SRDF，验证完整集合、relevant 集合及 reason 一致。

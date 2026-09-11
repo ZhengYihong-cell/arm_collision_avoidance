@@ -13,8 +13,8 @@ int main(int argc, char** argv) {
         require(argc == 2, "Expected project root");
         Fixture f(argv[1]);
         require(f.engine.robotPrimitiveCount() == 30, "Official inventory 30");
-        require(f.cc.safety_inflation_m == .03 && f.cc.disabled_pairs.size() == 7,
-                "Inflation and direct neighbors");
+        require(f.cc.safety_inflation_m == .03 && effectiveDisabledPairs(f.cc).size() == 20,
+                "Unchanged inflation and official SRDF semantics");
         const auto reference = f.engine.queryMinimumSelfDistance();
         std::cout << std::setprecision(12) << "Reference self result:\n";
         printResult(reference);
@@ -26,6 +26,9 @@ int main(int argc, char** argv) {
             const auto b = f.engine.primitivePoseWorld(pair.object_b).position_world;
             std::cout << "Reference contact center distance=" << (a - b).norm() << " m\n";
         }
+        require(!reference.in_collision && reference.distance_m > 0 && zero_active.empty(),
+                "Reference q must be collision-free with official semantics; inspect enabled pair "
+                "before proceeding");
         double max_position = 0, max_rotation = 0;
         std::mt19937 rng(301);
         for (int n = 0; n < 50; ++n) {

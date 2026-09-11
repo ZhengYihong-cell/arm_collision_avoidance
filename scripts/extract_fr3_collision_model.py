@@ -56,18 +56,11 @@ def main():
     if len(primitives)!=30 or len(owners)!=8: raise ValueError('Unexpected fixed-version primitive inventory')
     source=dict(robot='fr3',upstream_tag='2.9.0',upstream_commit=SHA,
                 generated_sc_urdf_sha256=hashlib.sha256(urdf.read_bytes()).hexdigest(),coarse_geometry=True,mesh_geometry=False,safety_inflation_m=inflation)
-    adjacent=[]
-    for joint in root.findall('joint'):
-        a=joint.find('parent').get('link'); b=joint.find('child').get('link')
-        if a in owners and b in owners:
-            adjacent.append(dict(link_a=a,link_b=b,reason='directly connected kinematic neighbors'))
     # JSON 是 YAML 1.2 的子集，不为离线工具引入 PyYAML/Conda。
     output=project/'config/fr3'; output.mkdir(parents=True,exist_ok=True)
     (output/'collision_model.yaml').write_text(json.dumps(dict(source=source,collision_objects=primitives),indent=2)+'\n')
-    (output/'collision_pairs.yaml').write_text(json.dumps(dict(disabled_pairs=adjacent),indent=2)+'\n')
     print('Official safety inflation:',inflation,'m')
     print('Primitives:',len(primitives),'spheres:',sum(p['type']=='sphere' for p in primitives),'cylinders:',sum(p['type']=='cylinder' for p in primitives))
     print('SC URDF SHA256:',source['generated_sc_urdf_sha256'])
-    print('Disabled owner pairs:',len(adjacent),'(direct neighbors only)')
 
 if __name__=='__main__': main()

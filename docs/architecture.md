@@ -1,7 +1,7 @@
 # 大脑与小脑架构
 
 大脑负责感知、任务规划和运动规划，产生 dq_nominal。小脑未来读取实际 q/dq、名义速度
-和障碍物，通过运动学、距离、CBF 和 QP 输出 dq_safe。Phase 3 已实现 RobotModel 与独立 CollisionEngine 距离层，尚未接入安全过滤。
+和障碍物，通过运动学、距离、CBF 和 QP 输出 dq_safe。Phase 3.1 已实现 RobotModel 与采用官方 SRDF 语义的独立 CollisionEngine 距离层，尚未接入安全过滤。
 
 ```text
 Brain -- dq_nominal --> SafetyFilter <--- actual RobotState + obstacles
@@ -43,3 +43,10 @@ Pinocchio 聚合 target 的现有 SDFormat/gz/coal 传递链接保持原样，�
 
 当前 x86-64 benchmark 分别测运动学与碰撞距离。最终 RK3588 的控制、通信、约束失败处理和时间预算
 仍须在后续阶段单独实现与验收。细节见 [Phase 2 模型设计](phase2_robot_model.md) 与 [Phase 3 距离层](phase3_collision_engine.md)。
+
+## Phase 3.1 语义来源
+
+Franka 官方 coarse geometry 与同 tag/SHA 的 generated SRDF 必须配套。
+离线生成 fr3.srdf → 独立 pair 提取器 → collision_pairs.yaml → 初始化 owner filter。
+完整保留全部官方 reason/禁用对；当前只对有 primitive 的 owner pair 应用，link8 不报错。
+原 Phase 3 仅过滤邻接 link 是不完整模型语义，原 500/500 统计已被 Phase 3.1 验收取代。

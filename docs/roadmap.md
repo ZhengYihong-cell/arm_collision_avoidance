@@ -5,7 +5,7 @@
 | Phase 0 | Environment | DONE：Conda 核心依赖已验证 |
 | Phase 1 | Core Project Skeleton | DONE：类型、接口、计时、脚本、真实 smoke |
 | Phase 2 | FR3 RobotModel | DONE：官方 Arm3R URDF、joint limits、FK、frame pose、Jacobian、有限差分与 benchmark |
-| Phase 3 | FR3 CollisionEngine | CURRENT：官方 coarse primitives、FCL 双树、owner pair 过滤、距离/接触及 oracle 验证 |
+| Phase 3 | FR3 CollisionEngine | CURRENT（Phase 3.1）：官方 coarse primitives + SRDF disable_collisions、FCL 双树、距离/接触及 oracle 验证 |
 | Phase 4 | CBF-QP | 未开始：约束构造、QP 适配及失败策略 |
 | Phase 5 | Single-arm closed-loop simulation | 未开始：单臂闭环仿真 |
 | Phase 6 | Dual-arm | 未开始：双臂与相对运动约束 |
