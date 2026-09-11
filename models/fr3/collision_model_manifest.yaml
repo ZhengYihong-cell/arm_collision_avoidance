@@ -1,0 +1,16 @@
+robot: "fr3"
+hardware_name: "Arm3R"
+upstream_repository: "https://github.com/frankarobotics/franka_description.git"
+upstream_tag: "2.9.0"
+upstream_commit: "7aeeddc449edf8d62b594f9e36a81da53e7796f9"
+generated_urdf: "generated/fr3_sc.urdf"
+urdf_sha256: "a897fde57fda468b691d12899f9bfde64d3e5687b3e5cee1200ee4639e298ff8"
+end_effector: false
+prefix: false
+self_collision_geometry: true
+gazebo: false
+ros2_control: false
+generated_at_utc: "2026-09-11T08:54:05.435192+00:00"
+generation_method: "official scripts/create_urdf.py --no-ee --no-prefix --with-sc fr3"
+xacro_executable: "/opt/ros/humble/bin/xacro"
+ros_runtime_dependency: false

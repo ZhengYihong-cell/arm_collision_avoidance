@@ -1,0 +1,563 @@
+{
+  "source": {
+    "robot": "fr3",
+    "upstream_tag": "2.9.0",
+    "upstream_commit": "7aeeddc449edf8d62b594f9e36a81da53e7796f9",
+    "generated_sc_urdf_sha256": "a897fde57fda468b691d12899f9bfde64d3e5687b3e5cee1200ee4639e298ff8",
+    "coarse_geometry": true,
+    "mesh_geometry": false,
+    "safety_inflation_m": 0.03
+  },
+  "collision_objects": [
+    {
+      "id": "link0_sc_cylinder_0",
+      "owner_link": "link0",
+      "frame": "link0",
+      "type": "cylinder",
+      "local_position": [
+        -0.075,
+        0.0,
+        0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.7071067811865475,
+        0.0,
+        0.7071067811865476
+      ],
+      "radius": 0.09,
+      "length": 0.03
+    },
+    {
+      "id": "link0_sc_sphere_1",
+      "owner_link": "link0",
+      "frame": "link0",
+      "type": "sphere",
+      "local_position": [
+        -0.06,
+        0.0,
+        0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link0_sc_sphere_2",
+      "owner_link": "link0",
+      "frame": "link0",
+      "type": "sphere",
+      "local_position": [
+        -0.09,
+        0.0,
+        0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link1_sc_cylinder_0",
+      "owner_link": "link1",
+      "frame": "link1",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.1915
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09,
+      "length": 0.283
+    },
+    {
+      "id": "link1_sc_sphere_1",
+      "owner_link": "link1",
+      "frame": "link1",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.05000000000000002
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link1_sc_sphere_2",
+      "owner_link": "link1",
+      "frame": "link1",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.33299999999999996
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link2_sc_cylinder_0",
+      "owner_link": "link2",
+      "frame": "link2",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09,
+      "length": 0.12
+    },
+    {
+      "id": "link2_sc_sphere_1",
+      "owner_link": "link2",
+      "frame": "link2",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link2_sc_sphere_2",
+      "owner_link": "link2",
+      "frame": "link2",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link3_sc_cylinder_0",
+      "owner_link": "link3",
+      "frame": "link3",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.145
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09,
+      "length": 0.15
+    },
+    {
+      "id": "link3_sc_sphere_1",
+      "owner_link": "link3",
+      "frame": "link3",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.06999999999999999
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link3_sc_sphere_2",
+      "owner_link": "link3",
+      "frame": "link3",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.21999999999999997
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link4_sc_cylinder_0",
+      "owner_link": "link4",
+      "frame": "link4",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09,
+      "length": 0.12
+    },
+    {
+      "id": "link4_sc_sphere_1",
+      "owner_link": "link4",
+      "frame": "link4",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link4_sc_sphere_2",
+      "owner_link": "link4",
+      "frame": "link4",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link5_sc_cylinder_0",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.26
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09,
+      "length": 0.1
+    },
+    {
+      "id": "link5_sc_sphere_1",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.21000000000000002
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link5_sc_sphere_2",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.31
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.09
+    },
+    {
+      "id": "link5_sc_cylinder_3",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.08,
+        -0.13
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.03998933418663416,
+        0.9992001066609779
+      ],
+      "radius": 0.055,
+      "length": 0.14
+    },
+    {
+      "id": "link5_sc_sphere_4",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.08,
+        -0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.055
+    },
+    {
+      "id": "link5_sc_sphere_5",
+      "owner_link": "link5",
+      "frame": "link5",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.08,
+        -0.2
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.055
+    },
+    {
+      "id": "link6_sc_cylinder_0",
+      "owner_link": "link6",
+      "frame": "link6",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.03
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.08,
+      "length": 0.08
+    },
+    {
+      "id": "link6_sc_sphere_1",
+      "owner_link": "link6",
+      "frame": "link6",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        0.010000000000000002
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.08
+    },
+    {
+      "id": "link6_sc_sphere_2",
+      "owner_link": "link6",
+      "frame": "link6",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.07
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 0.08
+    },
+    {
+      "id": "link7_sc_cylinder_0",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "cylinder",
+      "local_position": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.3826834323650898,
+        0.9238795325112867
+      ],
+      "radius": 0.07,
+      "length": 0.14
+    },
+    {
+      "id": "link7_sc_sphere_1",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        0.08
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.3826834323650898,
+        0.9238795325112867
+      ],
+      "radius": 0.07
+    },
+    {
+      "id": "link7_sc_sphere_2",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "sphere",
+      "local_position": [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.3826834323650898,
+        0.9238795325112867
+      ],
+      "radius": 0.07
+    },
+    {
+      "id": "link7_sc_cylinder_3",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "cylinder",
+      "local_position": [
+        0.04242640687119284,
+        0.042426406871192854,
+        0.082
+      ],
+      "local_orientation_xyzw": [
+        -0.27059805007309845,
+        0.6532814824381882,
+        0.2705980500730985,
+        0.6532814824381883
+      ],
+      "radius": 0.06,
+      "length": 0.01
+    },
+    {
+      "id": "link7_sc_sphere_4",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "sphere",
+      "local_position": [
+        0.04596194077712559,
+        0.04596194077712559,
+        0.082
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.3826834323650898,
+        0.9238795325112867
+      ],
+      "radius": 0.06
+    },
+    {
+      "id": "link7_sc_sphere_5",
+      "owner_link": "link7",
+      "frame": "link7",
+      "type": "sphere",
+      "local_position": [
+        0.038890872965260115,
+        0.038890872965260115,
+        0.082
+      ],
+      "local_orientation_xyzw": [
+        0.0,
+        0.0,
+        0.3826834323650898,
+        0.9238795325112867
+      ],
+      "radius": 0.06
+    }
+  ]
+}

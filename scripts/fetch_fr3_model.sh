@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+MODE="${1:-}"
+[[ $# -le 1 && ( -z "$MODE" || "$MODE" == --with-sc ) ]] || { echo 'Usage: fetch_fr3_model.sh [--with-sc]' >&2; exit 1; }
 
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 CACHE_DIR="$PROJECT_ROOT/.cache/franka_description"
@@ -36,10 +38,11 @@ printf 'Official tag: %s\nFull SHA: %s\n' "$UPSTREAM_TAG" "$UPSTREAM_SHA"
 # 所有 ROS 环境仅在干净子进程中生效；始终使用系统 Python，不读写 Conda 配置。
 /usr/bin/env -u PYTHONPATH -u PYTHONHOME -u LD_LIBRARY_PATH -u AMENT_PREFIX_PATH \
     -u CMAKE_PREFIX_PATH -u COLCON_PREFIX_PATH PATH=/usr/bin:/bin \
-    /bin/bash --noprofile --norc -s -- "$UPSTREAM_DIR" "$CACHE_PREFIX" <<'GENERATOR'
+    /bin/bash --noprofile --norc -s -- "$UPSTREAM_DIR" "$CACHE_PREFIX" "$MODE" <<'GENERATOR'
 set -euo pipefail
 upstream_dir="$1"
 cache_prefix="$2"
+mode="$3"
 # ROS setup 脚本本身会读取可能未定义的变量，临时关闭 nounset，仅作用于本子进程。
 set +u
 source /opt/ros/humble/setup.bash
@@ -72,16 +75,18 @@ print('Temporary package share:', actual)
 print('Resolved official checkout:', actual.resolve())
 CHECK_INDEX
 cd -- "$upstream_dir"
-/usr/bin/python3 scripts/create_urdf.py --no-ee --no-prefix fr3
+args=(--no-ee --no-prefix)
+if [[ "$mode" == --with-sc ]]; then args+=(--with-sc); fi
+/usr/bin/python3 scripts/create_urdf.py "${args[@]}" fr3
 test -s urdfs/fr3.urdf
 GENERATOR
 
 # 只解析 XML 验证结构和版本特征，不修改官方输出，也不加载任何 mesh 或碰撞对象。
-/usr/bin/python3 - "$UPSTREAM_DIR" "$PROJECT_ROOT" "$UPSTREAM_SHA" <<'VALIDATE'
+/usr/bin/python3 - "$UPSTREAM_DIR" "$PROJECT_ROOT" "$UPSTREAM_SHA" "$MODE" <<'VALIDATE'
 import sys,hashlib,shutil,json,datetime
 from pathlib import Path
 import xml.etree.ElementTree as ET
-upstream,project=map(Path,sys.argv[1:3]); sha=sys.argv[3]
+upstream,project=map(Path,sys.argv[1:3]); sha=sys.argv[3]; with_sc=sys.argv[4]=="--with-sc"
 source=upstream/'urdfs/fr3.urdf'
 root=ET.parse(source).getroot()
 if root.tag!='robot' or root.get('name')!='fr3': raise SystemExit('ERROR: Expected robot fr3')
@@ -94,26 +99,28 @@ if active!=expected or any(j.get('type')!='revolute' for j in joints if j.get('n
 if not set(f'link{i}' for i in range(9)).issubset(links): raise SystemExit('ERROR: Missing link0..link8')
 if root.findall('.//gazebo') or root.findall('.//ros2_control') or 'world' in links:
     raise SystemExit('ERROR: Unexpected Gazebo/world/control structure')
-if any('_sc' in name or 'hand' in name or 'finger' in name for name in links+active):
+if any((not with_sc and '_sc' in name) or 'hand' in name or 'finger' in name for name in links+active):
     raise SystemExit('ERROR: Unexpected self-collision/hand structure')
 for joint in joints:
     parent=joint.find('parent').get('link');child=joint.find('child').get('link')
     if parent not in links or child not in links: raise SystemExit('ERROR: Invalid joint endpoints')
     print('Joint:',joint.get('name'),joint.get('type'),parent,'->',child)
 print('Robot:',root.get('name'));print('Links:',', '.join(links));print('Active joints:',', '.join(active))
-target=project/'models/fr3/generated/fr3.urdf';target.parent.mkdir(parents=True,exist_ok=True)
+filename='fr3_sc.urdf' if with_sc else 'fr3.urdf'
+if with_sc and set(x for x in links if x.endswith('_sc')) != {f'link{i}_sc' for i in range(8)}: raise SystemExit('ERROR: Unexpected coarse links')
+target=project/'models/fr3/generated'/filename;target.parent.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(source,target)
 digest=hashlib.sha256(target.read_bytes()).hexdigest()
 print('Generated URDF SHA256:',digest)
 metadata={'robot':'fr3','hardware_name':'Arm3R','upstream_repository':'https://github.com/frankarobotics/franka_description.git',
-          'upstream_tag':'2.9.0','upstream_commit':sha,'generated_urdf':'generated/fr3.urdf','urdf_sha256':digest,
-          'end_effector':False,'prefix':False,'self_collision_geometry':False,'gazebo':False,'ros2_control':False,
+          'upstream_tag':'2.9.0','upstream_commit':sha,'generated_urdf':'generated/'+filename,'urdf_sha256':digest,
+          'end_effector':False,'prefix':False,'self_collision_geometry':with_sc,'gazebo':False,'ros2_control':False,
           'generated_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-          'generation_method':'official scripts/create_urdf.py --no-ee --no-prefix fr3',
+          'generation_method':'official scripts/create_urdf.py --no-ee --no-prefix '+('--with-sc ' if with_sc else '')+'fr3',
           'xacro_executable':'/opt/ros/humble/bin/xacro','ros_runtime_dependency':False}
 # JSON 标量也是合法 YAML；避免为生成工具添加 PyYAML 或任何 Conda 依赖。
 manifest=''.join(k+': '+json.dumps(v,ensure_ascii=False)+'\n' for k,v in metadata.items())
-(project/'models/fr3/model_manifest.yaml').write_text(manifest)
+(project/'models/fr3'/('collision_model_manifest.yaml' if with_sc else 'model_manifest.yaml')).write_text(manifest)
 licences=project/'models/fr3/upstream';licences.mkdir(parents=True,exist_ok=True)
 for name in ['LICENSE','NOTICE']:
     if (upstream/name).is_file():shutil.copyfile(upstream/name,licences/name)
@@ -123,3 +130,7 @@ git -C "$UPSTREAM_DIR" diff --exit-code
     echo 'ERROR: Official tracked sources changed during generation.' >&2; exit 1;
 }
 echo 'Official sources unchanged. Generated URDF is a standalone regular file.'
+
+if [[ "$MODE" == --with-sc ]]; then
+    /usr/bin/python3 "$PROJECT_ROOT/scripts/extract_fr3_collision_model.py" --project "$PROJECT_ROOT"
+fi

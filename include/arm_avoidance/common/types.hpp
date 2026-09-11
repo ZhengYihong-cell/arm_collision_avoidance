@@ -47,7 +47,7 @@ struct NominalCommand {
     Eigen::VectorXd dq_nominal;  ///< 原始期望关节速度，旋转关节为 rad/s，维度 nv。
 };
 
-/** @brief 通用障碍物几何类别；Phase 1 不构造任何 FCL 障碍物。 */
+/** @brief 通用障碍物几何类别；Phase 3 使用解析 FCL primitives。 */
 enum class ObstacleType {
     SPHERE,  ///< 球体。
     BOX,     ///< 长方体。
@@ -55,8 +55,8 @@ enum class ObstacleType {
 };
 
 /** @brief 环境障碍物的通用描述，尚未包含具体碰撞后端。
- * @details size 的具体语义后续根据障碍物类型规范；本阶段不解释半径、直径或轴向。
- * orientation_world 表示局部坐标到 world 的旋转，使用时须为有效单位四元数。
+ * @details size：SPHERE=[半径,0,0]，BOX=[全长x,全长y,全长z]，CAPSULE=[半径,圆柱段长,0]（局部 z
+ * 轴）。 orientation_world 表示局部坐标到 world 的旋转，使用时须为有效单位四元数。
  */
 struct Obstacle {
     std::string id;  ///< 稳定的障碍物标识，初始化后实时更新应保持不变。
@@ -70,8 +70,9 @@ struct Obstacle {
  * @details normal_world 严格定义为 B -> A：n = (p_A - p_B) / ||p_A - p_B||。
  * 后续距离变化率使用 d_dot = n^T (v_A - v_B)，不得改变方向约定。
  * 最近点重合时不得自动 normalized()，零法向量表示尚未得到有效方向；
- * 退化接触及穿透处理留给 CollisionEngine。默认 +inf 表示尚未查询，不是安全证明。
- * 分离时 distance_m 为非负表面距离；穿透距离的后端语义将在后续阶段明确。
+ * 退化接触用 normal_valid=false 标记。默认 +inf 表示没有有效 pair，不是安全证明。
+ * 分离时 distance_m 非负，碰撞时为 0，penetration_depth_m 独立记录穿透深度。
+ * 穿透时 nearest_points_valid=false，最近点字段保存 FCL 接触位置，不能当成分离表面见证点。
  */
 struct DistanceResult {
     std::string object_a;                                         ///< 对象 A 的稳定标识。
@@ -80,6 +81,12 @@ struct DistanceResult {
     Eigen::Vector3d nearest_point_a_world = Eigen::Vector3d::Zero();  ///< A 上最近点，m。
     Eigen::Vector3d nearest_point_b_world = Eigen::Vector3d::Zero();  ///< B 上最近点，m。
     Eigen::Vector3d normal_world = Eigen::Vector3d::Zero();  ///< world 中的 B -> A 单位方向。
+    bool in_collision = false;          ///< FCL 是否检测到接触/碰撞。
+    double penetration_depth_m = 0.0;   ///< 正穿透深度，接触边界可为零，m。
+    bool normal_valid = false;          ///< 是否有可靠的 B -> A 单位法向。
+    bool nearest_points_valid = false;  ///< 分离时 FCL 表面最近点是否有效。
+    std::string owner_link_a;           ///< 机器人 owner link，环境对象为空。
+    std::string owner_link_b;           ///< 机器人 owner link，环境对象为空。
     bool is_self_collision = false;  ///< true 表示机器人内部对象对，不表示已穿透。
 };
 

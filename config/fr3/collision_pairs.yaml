@@ -1,0 +1,39 @@
+{
+  "disabled_pairs": [
+    {
+      "link_a": "link0",
+      "link_b": "link1",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link1",
+      "link_b": "link2",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link2",
+      "link_b": "link3",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link3",
+      "link_b": "link4",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link4",
+      "link_b": "link5",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link5",
+      "link_b": "link6",
+      "reason": "directly connected kinematic neighbors"
+    },
+    {
+      "link_a": "link6",
+      "link_b": "link7",
+      "reason": "directly connected kinematic neighbors"
+    }
+  ]
+}

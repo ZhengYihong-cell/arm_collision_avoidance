@@ -37,6 +37,9 @@ foreach(dependency IN ITEMS Eigen3::Eigen fcl pinocchio::pinocchio
 endforeach()
 
 add_library(arm_avoidance_core STATIC
+    src/collision/collision_engine.cpp
+    src/collision/fcl_adapter.cpp
+    src/config/collision_model_config.cpp
     src/model/pinocchio_robot_model.cpp
     src/config/config_loader.cpp
     src/safety/safety_filter.cpp
@@ -46,9 +49,9 @@ target_include_directories(arm_avoidance_core PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
 )
 target_compile_features(arm_avoidance_core PUBLIC cxx_std_17)
-# Phase 2 使用 Pinocchio 做纯运动学；不调用碰撞/mesh API，也不链接 ROS runtime。
+# Phase 3 使用 FCL 解析 primitives，Pinocchio 仍只做运动学，无 mesh/ROS runtime。
 target_link_libraries(arm_avoidance_core PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp
-    PRIVATE pinocchio::pinocchio)
+    PRIVATE pinocchio::pinocchio fcl)
 
 add_executable(dependency_smoke apps/dependency_smoke.cpp)
 target_link_libraries(dependency_smoke PRIVATE
@@ -99,3 +102,25 @@ foreach(project_target IN LISTS arm_avoidance_targets)
         "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>"
     )
 endforeach()
+
+# Phase 3 距离层应用及测试。
+foreach(app IN ITEMS fr3_collision_info benchmark_fr3_collision)
+ if(app STREQUAL "fr3_collision_info")
+  add_executable(${app} apps/${app}.cpp)
+ else()
+  add_executable(${app} benchmarks/${app}.cpp)
+ endif()
+ target_link_libraries(${app} PRIVATE arm_avoidance::core)
+ target_compile_definitions(${app} PRIVATE ARM_AVOIDANCE_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+ target_compile_options(${app} PRIVATE -Wall -Wextra -Wpedantic)
+endforeach()
+if(BUILD_TESTING)
+ foreach(test IN ITEMS collision_primitives fr3_collision_engine collision_broadphase)
+  add_executable(test_${test} tests/test_${test}.cpp)
+  target_include_directories(test_${test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(test_${test} PRIVATE arm_avoidance::core fcl)
+  target_compile_options(test_${test} PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME ${test} COMMAND test_${test} "${CMAKE_CURRENT_SOURCE_DIR}")
+  set_tests_properties(${test} PROPERTIES TIMEOUT 120)
+ endforeach()
+endif()
