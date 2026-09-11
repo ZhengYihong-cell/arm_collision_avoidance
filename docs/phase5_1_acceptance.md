@@ -177,7 +177,7 @@ GCC15.3、CMake4.4.3、Ninja1.13.2，C++17 RelWithDebInfo，-Wall/-Wextra/-Wpeda
 
 ## 10. Git 和当前交付
 
-实现提交 SHA：待创建实现提交后，以独立文档提交记录真实 SHA。
+实现提交 SHA：`ae1c1a83d1a1050860361eb3106cab91bbeeca08`。本行通过独立文档提交记录，不修改实现提交历史。
 实现提交消息：`fix: improve safety QP numerical robustness`。常规 push origin main，不 amend、不 force、不改写历史。
 
 已实现：typed QP quality/status、finite候选返回、独立原始单位验证、一次400次冷重试、
