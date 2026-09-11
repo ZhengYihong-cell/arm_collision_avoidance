@@ -231,7 +231,7 @@ GCC15.3 / CMake4.4.3 / Ninja1.13.2 / C++17 RelWithDebInfo，-Wall/-Wextra/-Wpeda
 
 ## 15. Git、当前实现与明确未实现
 
-实现提交SHA：待创建实现提交后，通过独立文档提交记录真实SHA。
+实现提交SHA：`1cec472953e983c7baa888e3d4b16153501f5cd6`。本行通过追加文档提交记录真实SHA，不修改实现提交历史。
 指定消息：`feat: extend CBF-QP safety filter to dual FR3`；正常push origin main，不force、不amend、不改写历史。
 
 已实现：通用CompositeRobotModel及任意实例offset、固定base/world变换、命名空间、资产组合和官方SRDF验证、
