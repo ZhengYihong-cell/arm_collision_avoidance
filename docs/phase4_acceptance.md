@@ -313,7 +313,7 @@ Fixed-state repeated inputs; no hard-real-time guarantee.
 ## 19. Git commit SHA
 
 验收基线：`3090c8a0f35f5ee9d12f0d78ae85c03fdde2d697`。
-Phase 4 实现提交：`FEATURE_COMMIT_PENDING`。
+Phase 4 实现提交：`3514b887440b7821712bdc67baf5d843ca645abd`。
 实现提交使用要求的 `feat: implement CBF-QP safety filter for FR3`，之后仅追加本节实际 SHA 的文档提交；
 不能在一个提交的内容中嵌入它自己的最终哈希，因此不伪造或 amend 已推送历史。
 
