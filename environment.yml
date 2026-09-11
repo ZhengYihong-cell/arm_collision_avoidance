@@ -1,0 +1,16 @@
+name: arm_avoid
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - cmake
+  - ninja
+  - pkg-config
+  - ccache
+  - c-compiler
+  - cxx-compiler
+  - eigen=5.0.1
+  - fcl=0.7.0
+  - pinocchio=4.1.0
+  - yaml-cpp
+  - osqp-eigen=0.11.2

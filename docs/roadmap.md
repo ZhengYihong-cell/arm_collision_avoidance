@@ -1,0 +1,17 @@
+# 分阶段路线图
+
+| 阶段 | 名称 | 状态与范围 |
+| --- | --- | --- |
+| Phase 0 | Environment | DONE：Conda 核心依赖已验证 |
+| Phase 1 | Core Project Skeleton | DONE：类型、接口、计时、脚本、真实 smoke |
+| Phase 2 | FR3 RobotModel | CURRENT：官方 Arm3R URDF、joint limits、FK、frame pose、Jacobian、有限差分与 benchmark |
+| Phase 3 | FR3 CollisionEngine | 未开始：简化几何、自碰撞、环境距离、最近点、broad phase |
+| Phase 4 | CBF-QP | 未开始：约束构造、QP 适配及失败策略 |
+| Phase 5 | Single-arm closed-loop simulation | 未开始：单臂闭环仿真 |
+| Phase 6 | Dual-arm | 未开始：双臂与相对运动约束 |
+| Phase 7 | Humanoid robot | 未开始：人形双臂与腰部 |
+| Phase 8 | RK3588 deployment | 未开始：ARM64 编译、板端测量与部署 |
+
+Phase 2 完成后停止，不进入 Phase 3。FR3 为首个验证平台，长期对象是 humanoid dual-arm，
+最终计算平台 RK3588。实物若为 Arm3Rv2/Arm3Rv2.1，应后续经确认切换官方模型配置与验收
+期望，不能把本次 Arm3R 自动替换，也无需破坏 RobotModel 抽象。

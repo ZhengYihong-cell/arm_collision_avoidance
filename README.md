@@ -1,0 +1,105 @@
+# arm_collision_avoidance
+
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 2 — FR3 RobotModel / Pinocchio Kinematics**。
+Phase 1 已通过；本阶段实现官方 FR3/Arm3R 纯运动学，尚未实现碰撞安全过滤，不能下发 safe command。
+
+长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
+FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
+
+## 平台与依赖边界
+
+开发环境：Ubuntu 22.04 x86-64，Conda `arm_avoid`，Python 3.11.16、GCC/G++ 15.3.0、
+CMake 4.4.3、Ninja 1.13.2、Eigen 5.0.1、FCL 0.7.0、Pinocchio 4.1.0、yaml-cpp 0.8.0、
+OsqpEigen 0.11.2 / libosqp 1.0.0。最终平台为 RK3588 ARM64，目前没有板端数据。
+
+核心库实际使用 Eigen、Pinocchio、yaml-cpp，无 Python runtime、ROS2、Gazebo、GPU/CUDA
+代码依赖。系统 `ros-humble-xacro` 只用于离线生成模型，不写入 environment.yml 或 Conda。
+Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或碰撞；Phase 2 不调用几何 API。
+
+## 目录
+
+```text
+include/arm_avoidance/common/    types.hpp、timing.hpp、math_utils.hpp
+include/arm_avoidance/config/    ConfigLoader、RobotModelConfig
+include/arm_avoidance/model/     RobotModel、PinocchioRobotModel（Pimpl）
+include/arm_avoidance/collision/ CollisionEngine 抽象接口
+include/arm_avoidance/safety/    CBF 数据类型、未实现的 SafetyFilter
+include/arm_avoidance/solver/    QpSolver 抽象接口
+src/                           配置、模型、安全层框架实现
+apps/                          dependency_smoke、fr3_model_info
+config/fr3/robot.yaml           模型路径和合法 reference_test_configuration
+models/fr3/                    固化 URDF、SOURCE、manifest、LICENSE/NOTICE
+benchmarks/                    benchmark_fr3_kinematics
+scripts/                       build/test/clean/fetch_fr3_model
+tests/                        数据、基础工具、FR3 运动学和模型资产测试
+docs/                         架构、接口、坐标、性能目标、路线与阶段验收
+```
+
+## 环境与模型
+
+```bash
+# 仅新机器需要；当前机器直接激活已有环境
+conda env create -f environment.yml
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate arm_avoid
+cd /home/zyh/Projects/arm_collision_avoidance
+```
+
+官方 URDF 已固化，可直接构建/运行，无需重新生成或 source ROS。
+需要重新生成时，先确保系统 Humble xacro 可用，再执行：
+
+```bash
+./scripts/fetch_fr3_model.sh
+```
+
+脚本固定官方 2.9.0 和完整 SHA，通过系统 Python 调用官方 create_urdf.py --no-ee --no-prefix fr3。
+临时 ament prefix 只在 `.cache`；生成环境不泄漏到父进程；upstream 源码不修改。
+固化 URDF 为普通文件，保留官方 mesh URI 但运动学不加载 mesh。来源见 [SOURCE](models/fr3/SOURCE.md)。
+
+## 构建与验收
+
+```bash
+./scripts/clean.sh
+./scripts/build.sh
+./scripts/test.sh
+./build/apps/dependency_smoke
+./build/apps/fr3_model_info config/fr3/robot.yaml
+./build/apps/benchmark_fr3_kinematics
+```
+
+build.sh 从 PATH 获取 gcc/g++，显式传给 CMake，无用户依赖路径硬编码，使用 Ninja、
+RelWithDebInfo、C++17 和 -Wall/-Wextra/-Wpedantic，无 -Werror。项目只启用 CXX，C 编译器仅记录。
+未激活 Conda 时明确报错，环境名不同则 warning。clean.sh 只删除核验过的本工程 build。
+所有程序输出到 build/apps，测试使用 CTest，不因 NDEBUG 跳过检查。
+
+配置中的 URDF 路径以 YAML 所在目录为基准。可从任意 cwd 使用绝对 YAML 路径：
+
+```bash
+/home/zyh/Projects/arm_collision_avoidance/build/apps/fr3_model_info \
+  /home/zyh/Projects/arm_collision_avoidance/config/fr3/robot.yaml
+```
+
+benchmark 无参数时使用 CMake 推导的源码配置路径，也可显式传入配置。它只串行测量开发机
+运动学，每组预热 1000、采样 10000，使用预分配矩阵，结果不能代表 RK3588 或完整避障链。
+
+## 重要契约
+
+实际 q/dq、名义 dq_nominal、安全 dq_safe 分离。SafetyFilter 仍 ready=false 且 step 抛出
+Not implemented in Phase 1，表示安全算法尚未实现，不随意返回零速度或缩放速度。
+FR3 零 q 非法：joint4 超过负上限，joint6 低于正下限；参考配置不称为 official home pose。
+
+frame 位姿为 world，frame Jacobian 为 6×nv、上线速度下角速度，参考点是 frame 原点；
+point Jacobian 接收局部固定点并返回 3×nv world 线速度 Jacobian。中心有限差分验证原点、
+局部偏移点和角速度，也验证中间 link。详细契约见 [Phase 2](docs/phase2_robot_model.md)。
+
+## 已确认的版本适配
+
+实际 targets：Eigen3::Eigen、fcl、pinocchio::pinocchio、yaml-cpp::yaml-cpp、OsqpEigen::OsqpEigen。
+Pinocchio 4.1 使用新头文件 pinocchio/multibody.hpp。CMake 优先查找已安装的 Config 包，避免
+旧 FindBoost 的 CMP0167 提示；未替换或降级依赖。FCL 的 x86 target 自带 SSE，ARM64 必须重建
+原生依赖，不能直接复制 x86 Conda 二进制。
+
+文档：[架构](docs/architecture.md)、[接口](docs/interfaces.md)、[坐标](docs/coordinate_conventions.md)、
+[性能目标](docs/performance_budget.md)、[路线](docs/roadmap.md)、
+[Phase 1 验收历史](docs/phase1_acceptance.md)、[Phase 2 实际验收](docs/phase2_acceptance.md)。
+本阶段结束后停止，不进入 Phase 3、CBF、QP、ROS2/Gazebo、真机、双臂或 RK3588 部署。

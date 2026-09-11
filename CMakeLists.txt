@@ -1,0 +1,101 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(
+    arm_collision_avoidance
+    VERSION 0.1.0
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/apps")
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# 工程只编译 C++。保留脚本显式传入的 C 编译器信息，不假装已执行 C 编译器检测。
+message(STATUS "CMAKE_C_COMPILER=${CMAKE_C_COMPILER} (recorded; project language is CXX)")
+message(STATUS "CMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+
+# 传递依赖也优先使用已安装的 Config 包。当前 Boost 提供 BoostConfig.cmake，
+# 避免 Pinocchio/coal 的间接查找进入 CMake 4 已移除的 FindBoost 旧模块。
+# 未提供 Config 的依赖仍可按 CMake 标准回退到 Find 模块，不更换任何库。
+set(CMAKE_FIND_PACKAGE_PREFER_CONFIG TRUE)
+
+find_package(Eigen3 CONFIG REQUIRED)
+find_package(fcl CONFIG REQUIRED)
+find_package(pinocchio CONFIG REQUIRED)
+find_package(yaml-cpp CONFIG REQUIRED)
+find_package(OsqpEigen CONFIG REQUIRED)
+
+# 名称已通过当前 Conda package 的 *Targets.cmake 核实，不猜测命名空间。
+foreach(dependency IN ITEMS Eigen3::Eigen fcl pinocchio::pinocchio
+                            yaml-cpp::yaml-cpp OsqpEigen::OsqpEigen)
+    if(NOT TARGET "${dependency}")
+        message(FATAL_ERROR "Required imported target was not exported: ${dependency}")
+    endif()
+    message(STATUS "Verified imported target: ${dependency}")
+endforeach()
+
+add_library(arm_avoidance_core STATIC
+    src/model/pinocchio_robot_model.cpp
+    src/config/config_loader.cpp
+    src/safety/safety_filter.cpp
+)
+add_library(arm_avoidance::core ALIAS arm_avoidance_core)
+target_include_directories(arm_avoidance_core PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+)
+target_compile_features(arm_avoidance_core PUBLIC cxx_std_17)
+# Phase 2 使用 Pinocchio 做纯运动学；不调用碰撞/mesh API，也不链接 ROS runtime。
+target_link_libraries(arm_avoidance_core PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp
+    PRIVATE pinocchio::pinocchio)
+
+add_executable(dependency_smoke apps/dependency_smoke.cpp)
+target_link_libraries(dependency_smoke PRIVATE
+    arm_avoidance::core
+    Eigen3::Eigen
+    fcl
+    pinocchio::pinocchio
+    yaml-cpp::yaml-cpp
+    OsqpEigen::OsqpEigen
+)
+
+add_executable(fr3_model_info apps/fr3_model_info.cpp)
+target_link_libraries(fr3_model_info PRIVATE arm_avoidance::core)
+add_executable(benchmark_fr3_kinematics benchmarks/benchmark_fr3_kinematics.cpp)
+target_link_libraries(benchmark_fr3_kinematics PRIVATE arm_avoidance::core)
+target_compile_definitions(benchmark_fr3_kinematics PRIVATE
+    ARM_AVOIDANCE_DEFAULT_ROBOT_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/config/fr3/robot.yaml"
+)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(test_types tests/test_types.cpp)
+    target_link_libraries(test_types PRIVATE arm_avoidance::core)
+    add_test(NAME types COMMAND test_types)
+
+    add_executable(test_foundation tests/test_foundation.cpp)
+    target_link_libraries(test_foundation PRIVATE arm_avoidance::core)
+    add_test(NAME foundation COMMAND test_foundation "${CMAKE_CURRENT_SOURCE_DIR}/environment.yml")
+
+    add_test(NAME dependency_smoke COMMAND dependency_smoke)
+    add_executable(test_fr3_robot_model tests/test_fr3_robot_model.cpp)
+    target_link_libraries(test_fr3_robot_model PRIVATE arm_avoidance::core)
+    add_test(NAME fr3_robot_model COMMAND test_fr3_robot_model
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/fr3/robot.yaml")
+    add_executable(test_fr3_model_asset tests/test_fr3_model_asset.cpp)
+    target_link_libraries(test_fr3_model_asset PRIVATE arm_avoidance::core)
+    add_test(NAME fr3_model_asset COMMAND test_fr3_model_asset
+        "${CMAKE_CURRENT_SOURCE_DIR}/config/fr3/robot.yaml")
+endif()
+
+# 编译告警仅附加于本工程目标，不修改第三方导入目标或关闭第三方告警。
+set(arm_avoidance_targets arm_avoidance_core dependency_smoke fr3_model_info benchmark_fr3_kinematics)
+if(BUILD_TESTING)
+    list(APPEND arm_avoidance_targets test_types test_foundation test_fr3_robot_model test_fr3_model_asset)
+endif()
+foreach(project_target IN LISTS arm_avoidance_targets)
+    target_compile_options(${project_target} PRIVATE
+        "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>"
+    )
+endforeach()

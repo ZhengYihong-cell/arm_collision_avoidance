@@ -1,0 +1,65 @@
+# 坐标与单位规范
+
+本文件属于算法接口规范。后续修改必须同时审查碰撞距离、Jacobian、CBF 及相关测试，
+不得随意反转法向量定义。
+
+## world frame
+
+机器人 link/frame 位姿、障碍物位置、最近碰撞点和法向量默认全部使用同一个 world frame。
+`orientation_world` 表示障碍物局部坐标到 world 的旋转，`framePoseWorld` 返回
+`T_world_frame`。局部 frame 数据必须在变量名或接口文档中显式标记，不能隐式混入 world 数据。
+world 原点和重力轴由未来机器人部署配置定义，本阶段不伪造 FR3 安装姿态。
+
+## 单位
+
+| 量 | 单位 |
+| --- | --- |
+| 距离、长度、三维位置 | m |
+| 旋转关节角度 | rad |
+| 旋转关节角速度 | rad/s |
+| RobotState 时间戳 | s |
+| FK/FCL/Jacobian/QP/Total 性能统计 | ms |
+| 单位法向量、旋转四元数 | 无量纲 |
+
+未来平移关节采用 m/m/s，并由模型明确关节类型；不能把所有广义坐标都假定为转角。
+四元数配置坐标无量纲且可能导致 nq≠nv，需后续适配器扩展验证。
+输入状态时间戳必须来自约定一致的时钟，不把 Stopwatch 的单调耗时直接当成 Unix 时间戳。
+
+## 法向量始终 B -> A
+
+对于非退化、分离的最近点：
+
+```text
+p_A = nearest_point_a_world
+p_B = nearest_point_b_world
+n   = (p_A - p_B) / ||p_A - p_B||
+```
+
+`DistanceResult.normal_world` 永远定义为从 B 的最近点指向 A 的最近点。未来距离变化率：
+
+```text
+d_dot = n^T (v_A - v_B)
+```
+
+v_A、v_B 必须为同一 world frame 中、同一时刻对应最近点的线速度；机器人自碰撞时 B 也
+在运动，不能省略 v_B。Jacobian 和速度顺序必须与 A/B 对象顺序一致。对于非光滑接触、
+最近点切换及穿透，此距离导数需要后续模型提供适用条件与失败策略，不在 Phase 1 推导。
+
+验收例：A 球心 `(0,0,0)`、B 球心 `(0.3,0,0)`，均为半径 0.1 m。
+得到 `p_A=(0.1,0,0)`、`p_B=(0.2,0,0)`、距离 0.1 m、`n=(-1,0,0)`。
+若 A 向正 x 移动而 B 静止，则 d_dot 为负，符合 A 向 B 接近的含义。
+
+最近点重合或接近重合时，公共结构禁止自动归一化，避免 NaN。其默认法向量为零、
+距离为 +inf，表示未完成查询，不是有效安全证据。退化方向与有符号穿透距离处理留给
+Phase 3 CollisionEngine，并且必须保留 B -> A 契约。
+
+## Phase 2 运动学补充
+
+当前固定基座 world 为 URDF 根 base；官方 base_joint 是恒等固定变换，因此 link0 与 world
+对齐。base_frame 配置只是选择名称，不会自动将其他 frame 改为世界原点。
+frameJacobianWorld 为 [J_linear; J_angular]，使用 frame 原点速度和 world 坐标轴。
+实现采用 LOCAL_WORLD_ALIGNED，不能混用 Pinocchio WORLD 的空间速度参考点。
+
+pointJacobianWorld 的输入是 frame 局部点 p_local（m），r_world=R_world_frame*p_local，
+J_point=J_linear-skew(r_world)*J_angular。旧 world 点接口会显式转回局部坐标。
+这些接口遵守原有 DistanceResult 的 B -> A 约定，没有更改距离法向量方向。
