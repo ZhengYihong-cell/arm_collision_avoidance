@@ -1,0 +1,2 @@
+slack status=solved iterations=19 residual=3.11209e-07
+Deterministic QP A-G, general Hessian PASS

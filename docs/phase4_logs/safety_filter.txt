@@ -1,0 +1,21 @@
+environment status=WARNING reason=accepted iter=98 residual=2.98882497494e-07
+environment active=5 objective_error=1.34786294716e-07 max_slack=4.51021928326e-07
+one-step actual_h=0.00999499999883 predicted_h=0.00999499992501 error=7.38243147169e-11
+safe-away error=1.01878114302e-09
+invalid obstacle snapshot STOP reason=Incomplete obstacle update
+self near status=WARNING reason=accepted iter=85 residual=0
+self active=17 slack=1.28052307647e-06
+penetration STOP reason=QP failure/status=maximum iterations reached
+penetration status=STOP slack=7.57467689794e-06
+joint=4 filter_status=SAFE output=-0.200000818733 isolated_qp=-0.200000818733
+joint=6 filter_status=SAFE output=0.199999508761 isolated_qp=0.200000818733
+NaN q STOP reason=Invalid robot state/nominal command
+dq dimension STOP reason=Invalid robot state/nominal command
+nominal inf STOP reason=Invalid robot state/nominal command
+physical position limit STOP reason=Invalid robot state/nominal command
+invalid normal STOP reason=Invalid normal/distance linearization: link2_sc_cylinder_0 / link5_sc_cylinder_0
+QP failure STOP reason=QP failure/status=injected failure
+QP invalid successful candidate STOP reason=QP failure/status=
+impossible joint bounds STOP reason=Impossible joint-limit velocity bounds
+excess slack STOP reason=CBF slack exceeds STOP threshold
+SafetyFilter end-to-end and failure tests PASS

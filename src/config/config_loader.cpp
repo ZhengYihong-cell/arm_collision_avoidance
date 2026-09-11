@@ -48,4 +48,43 @@ YAML::Node ConfigLoader::loadFile(const std::string& path) {
 
 YAML::Node ConfigLoader::loadString(const std::string& text) { return YAML::Load(text); }
 
+void SolverConfig::validate() const {
+    if (max_iterations <= 0 || !std::isfinite(eps_abs) || eps_abs <= 0 || !std::isfinite(eps_rel) ||
+        eps_rel <= 0)
+        throw std::invalid_argument("Invalid solver configuration");
+}
+void SafetyConfig::validate() const {
+    for (double v :
+         {activation_distance_m, self_safe_distance_m, environment_safe_distance_m, cbf_alpha,
+          joint_limit_margin_rad, joint_limit_alpha, slack_weight, stop_slack_threshold_mps})
+        if (!std::isfinite(v)) throw std::invalid_argument("Safety parameters must be finite");
+    if (self_safe_distance_m < 0 || environment_safe_distance_m < 0 ||
+        activation_distance_m <= self_safe_distance_m ||
+        activation_distance_m <= environment_safe_distance_m || cbf_alpha <= 0 ||
+        joint_limit_margin_rad < 0 || joint_limit_alpha <= 0 || slack_weight <= 0 ||
+        stop_slack_threshold_mps < 0)
+        throw std::invalid_argument("Invalid safety configuration");
+    solver.validate();
+}
+SafetyConfig ConfigLoader::loadSafetyConfig(const std::filesystem::path& path) {
+    const auto y = YAML::LoadFile(path.string());
+    const auto s = y["safety"], solver = y["solver"];
+    SafetyConfig c;
+    c.activation_distance_m = s["activation_distance_m"].as<double>();
+    c.self_safe_distance_m = s["self_safe_distance_m"].as<double>();
+    c.environment_safe_distance_m = s["environment_safe_distance_m"].as<double>();
+    c.cbf_alpha = s["cbf_alpha"].as<double>();
+    c.joint_limit_margin_rad = s["joint_limit_margin_rad"].as<double>();
+    c.joint_limit_alpha = s["joint_limit_alpha"].as<double>();
+    c.slack_weight = s["slack_weight"].as<double>();
+    c.stop_slack_threshold_mps = s["stop_slack_threshold_mps"].as<double>();
+    c.use_slack = s["use_slack"].as<bool>();
+    c.solver.warm_start = solver["warm_start"].as<bool>();
+    c.solver.max_iterations = solver["max_iterations"].as<int>();
+    c.solver.eps_abs = solver["eps_abs"].as<double>();
+    c.solver.eps_rel = solver["eps_rel"].as<double>();
+    c.validate();
+    return c;
+}
+
 }  // namespace arm_avoidance

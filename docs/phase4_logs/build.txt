@@ -1,0 +1,97 @@
+Project root: /home/zyh/Projects/arm_collision_avoidance
+Conda prefix: /home/zyh/miniconda3/envs/arm_avoid
+C compiler: /home/zyh/miniconda3/envs/arm_avoid/bin/gcc
+C++ compiler: /home/zyh/miniconda3/envs/arm_avoid/bin/g++
+CMake: /home/zyh/miniconda3/envs/arm_avoid/bin/cmake
+Ninja: /home/zyh/miniconda3/envs/arm_avoid/bin/ninja
+-- The CXX compiler identification is GNU 15.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/zyh/miniconda3/envs/arm_avoid/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMAKE_C_COMPILER=/home/zyh/miniconda3/envs/arm_avoid/bin/gcc (recorded; project language is CXX)
+-- CMAKE_CXX_COMPILER=/home/zyh/miniconda3/envs/arm_avoid/bin/g++
+-- Looking for sdformat -- found version 16.1.0
+-- Searching for dependencies of sdformat
+-- Looking for dlfcn.h - found
+-- Looking for libdl - found
+-- Found DL: TRUE
+-- Looking for gz-math -- found version 9.3.0
+-- Searching for dependencies of gz-math
+-- Looking for gz-utils -- found version 4.0.0
+-- Searching for dependencies of gz-utils
+-- Looking for gz-utils -- found version 4.0.0
+-- Searching for dependencies of gz-utils
+-- Searching for <gz-utils> component [cli]
+-- Looking for gz-utils-cli -- found version 4.0.0
+-- Searching for dependencies of gz-utils-cli
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "4.5")
+-- coal FOUND. coal at /home/zyh/miniconda3/envs/arm_avoid/lib/libcoal.so
+-- Default C++ standard: 201703
+-- Minimal C++ standard upgraded to 14
+-- C++ standard sufficient: Minimal required 14, currently defined: 17
+-- Minimal C++ standard upgraded to 17
+-- C++ standard sufficient: Minimal required 17, currently defined: 17
+-- Verified imported target: Eigen3::Eigen
+-- Verified imported target: fcl
+-- Verified imported target: pinocchio::pinocchio
+-- Verified imported target: yaml-cpp::yaml-cpp
+-- Verified imported target: OsqpEigen::OsqpEigen
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/zyh/Projects/arm_collision_avoidance/build
+[1/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/safety/cbf_constraint_builder.cpp.o
+[2/49] Building CXX object CMakeFiles/test_fr3_model_asset.dir/tests/test_fr3_model_asset.cpp.o
+[3/49] Building CXX object CMakeFiles/test_types.dir/tests/test_types.cpp.o
+[4/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/safety/distance_constraint_builder.cpp.o
+[5/49] Building CXX object CMakeFiles/benchmark_fr3_kinematics.dir/benchmarks/benchmark_fr3_kinematics.cpp.o
+[6/49] Building CXX object CMakeFiles/fr3_collision_info.dir/apps/fr3_collision_info.cpp.o
+[7/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/solver/qp_solver.cpp.o
+[8/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/safety/safety_qp_builder.cpp.o
+[9/49] Building CXX object CMakeFiles/benchmark_fr3_collision.dir/benchmarks/benchmark_fr3_collision.cpp.o
+[10/49] Building CXX object CMakeFiles/fr3_model_info.dir/apps/fr3_model_info.cpp.o
+[11/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/collision/fcl_adapter.cpp.o
+[12/49] Building CXX object CMakeFiles/test_foundation.dir/tests/test_foundation.cpp.o
+[13/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/safety/safety_filter.cpp.o
+[14/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/config/config_loader.cpp.o
+[15/49] Building CXX object CMakeFiles/test_fr3_robot_model.dir/tests/test_fr3_robot_model.cpp.o
+[16/49] Building CXX object CMakeFiles/test_collision_primitives.dir/tests/test_collision_primitives.cpp.o
+[17/49] Building CXX object CMakeFiles/test_cbf_constraints.dir/tests/test_cbf_constraints.cpp.o
+[18/49] Building CXX object CMakeFiles/test_distance_gradients.dir/tests/test_distance_gradients.cpp.o
+[19/49] Building CXX object CMakeFiles/fr3_cbf_qp_demo.dir/apps/fr3_cbf_qp_demo.cpp.o
+[20/49] Building CXX object CMakeFiles/test_fr3_collision_engine.dir/tests/test_fr3_collision_engine.cpp.o
+[21/49] Building CXX object CMakeFiles/test_qp_solver.dir/tests/test_qp_solver.cpp.o
+[22/49] Building CXX object CMakeFiles/test_fr3_collision_semantics.dir/tests/test_fr3_collision_semantics.cpp.o
+[23/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/collision/collision_engine.cpp.o
+[24/49] Building CXX object CMakeFiles/test_collision_broadphase.dir/tests/test_collision_broadphase.cpp.o
+[25/49] Building CXX object CMakeFiles/benchmark_fr3_safety_filter.dir/benchmarks/benchmark_fr3_safety_filter.cpp.o
+[26/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/config/collision_model_config.cpp.o
+[27/49] Building CXX object CMakeFiles/test_safety_filter.dir/tests/test_safety_filter.cpp.o
+[28/49] Building CXX object CMakeFiles/dependency_smoke.dir/apps/dependency_smoke.cpp.o
+[29/49] Building CXX object CMakeFiles/arm_avoidance_core.dir/src/model/pinocchio_robot_model.cpp.o
+[30/49] Linking CXX static library libarm_avoidance_core.a
+[31/49] Linking CXX executable apps/test_collision_primitives
+[32/49] Linking CXX executable apps/test_types
+[33/49] Linking CXX executable apps/dependency_smoke
+[34/49] Linking CXX executable apps/test_qp_solver
+[35/49] Linking CXX executable apps/benchmark_fr3_kinematics
+[36/49] Linking CXX executable apps/test_fr3_robot_model
+[37/49] Linking CXX executable apps/test_fr3_collision_engine
+[38/49] Linking CXX executable apps/test_fr3_model_asset
+[39/49] Linking CXX executable apps/test_fr3_collision_semantics
+[40/49] Linking CXX executable apps/fr3_model_info
+[41/49] Linking CXX executable apps/benchmark_fr3_collision
+[42/49] Linking CXX executable apps/test_collision_broadphase
+[43/49] Linking CXX executable apps/fr3_collision_info
+[44/49] Linking CXX executable apps/test_cbf_constraints
+[45/49] Linking CXX executable apps/fr3_cbf_qp_demo
+[46/49] Linking CXX executable apps/benchmark_fr3_safety_filter
+[47/49] Linking CXX executable apps/test_distance_gradients
+[48/49] Linking CXX executable apps/test_safety_filter
+[49/49] Linking CXX executable apps/test_foundation
+
+CMake compiler cache (CXX is compiled; C is recorded only):
+CMAKE_CXX_COMPILER:STRING=/home/zyh/miniconda3/envs/arm_avoid/bin/g++
+CMAKE_C_COMPILER:UNINITIALIZED=/home/zyh/miniconda3/envs/arm_avoid/bin/gcc

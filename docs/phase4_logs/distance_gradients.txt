@@ -1,0 +1,26 @@
+self physical separation_delta=1.70130694419e-06 closing_delta=-1.70129435489e-06 PASS
+self sample=1 pair=link0_sc_sphere_1/link7_sc_sphere_1 d=0.043721592385 max_abs=7.75074338044e-10
+self sample=2 pair=link1_sc_sphere_1/link5_sc_sphere_4 d=0.0197527819842 max_abs=4.55019133483e-10
+self sample=3 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0836379778787 max_abs=4.57870907855e-10
+self sample=4 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0948925694519 max_abs=3.45327426376e-10
+self sample=5 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0934756874594 max_abs=8.86611423168e-10
+self sample=6 pair=link1_sc_sphere_1/link5_sc_sphere_4 d=0.0443156655564 max_abs=5.24119858625e-10
+self sample=7 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0942670856681 max_abs=5.55544679703e-10
+self sample=8 pair=link0_sc_sphere_1/link6_sc_sphere_1 d=0.0566120068617 max_abs=4.11095602004e-10
+self sample=9 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0784808130133 max_abs=3.45386566569e-10
+self sample=10 pair=link1_sc_sphere_1/link5_sc_sphere_1 d=0.0904404798685 max_abs=2.9081181907e-10
+self sample=11 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0994524140415 max_abs=2.14467728299e-10
+self sample=12 pair=link2_sc_sphere_1/link5_sc_sphere_4 d=0.0944963099409 max_abs=6.5740013433e-10
+self sample=13 pair=link0_sc_sphere_1/link6_sc_sphere_1 d=0.0601891167674 max_abs=4.56602866628e-10
+self sample=14 pair=link2_sc_sphere_1/link5_sc_sphere_1 d=0.0833005965508 max_abs=8.66804461541e-10
+self sample=15 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0543406958882 max_abs=2.68838562523e-10
+self sample=16 pair=link0_sc_sphere_1/link5_sc_sphere_1 d=0.0230401669834 max_abs=2.59751192777e-10
+self sample=17 pair=link0_sc_sphere_1/link6_sc_sphere_2 d=0.0911480606069 max_abs=7.68318519917e-10
+self sample=18 pair=link0_sc_sphere_1/link5_sc_sphere_4 d=0.0667143313528 max_abs=4.14071082977e-10
+self sample=19 pair=link2_sc_sphere_1/link7_sc_sphere_1 d=0.0863244223668 max_abs=6.25608009841e-10
+self sample=20 pair=link1_sc_sphere_1/link7_sc_sphere_1 d=0.0544250140345 max_abs=4.1382119953e-10
+self count=20 max=8.86611423168e-10 mean_all_140_columns=1.69910910102e-10 witness_switch=0 (a priori separated sphere family)
+environment pair=link7_sc_sphere_5/phase4_static_sphere d=0.04
+per_joint_abs=5.37902500319e-11 7.33416105625e-10 1.52303669676e-10 9.46375811051e-10 2.25978388779e-10  2.0641334475e-10 1.51749120214e-10 max=9.46375811051e-10
+physical separation delta=2.21716929279e-06 closing delta=-2.21714026251e-06 PASS
+Distance gradient acceptance PASS

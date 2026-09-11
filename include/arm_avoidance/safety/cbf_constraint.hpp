@@ -1,22 +1,19 @@
 /**
  * @file cbf_constraint.hpp
- * @brief 保存未来 CBF 线性不等式的数据结构，不构造任何 CBF 数学模型。
- * @details 输入为未来 CBF 模块生成的系数和距离证据，输出供 QpSolver 组装约束。
- * 约定 gradient^T * dq_safe >= lower_bound；距离梯度对应的点和法向量来自 world frame，
- * 严格遵守 B -> A。若系数为距离对旋转关节的导数，单位为 m/rad，右端为 m/s。
- * 未来属于实时循环，gradient 和距离证据的字符串须初始化后复用，不能每周期重分配。
+ * @brief 速度级 CBF 线性不等式。
+ * @details Phase 4 局部速度安全层；空间量使用 world/m，关节使用 rad/rad/s，计时 ms。
+ * 不执行轨迹积分或机器人控制，不承诺硬实时。
  */
 #pragma once
-
 #include "arm_avoidance/common/types.hpp"
-
 namespace arm_avoidance {
-
-/** @brief 未经算法构造的约束容器；默认空梯度不构成有效 CBF 约束。 */
+/** @brief gradient*dq >= lower_bound；slack 由 QP 构造层显式添加。 */
 struct CbfConstraint {
-    Eigen::VectorXd gradient;        ///< 长度 nv 的约束系数，尚不计算距离梯度。
-    double lower_bound = 0.0;        ///< 线性不等式右端，距离型约束为 m/s。
-    DistanceResult distance_result;  ///< 来源对象对及 B -> A 法向量。
+    Eigen::RowVectorXd gradient;
+    double lower_bound = 0.0;
+    double h = 0.0;
+    double safe_distance_m = 0.0;
+    bool recovery_mode = false;
+    DistanceResult distance_result;
 };
-
 }  // namespace arm_avoidance

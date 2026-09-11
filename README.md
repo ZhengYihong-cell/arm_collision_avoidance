@@ -1,7 +1,7 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 3.1 — FR3 官方 SRDF 自碰撞过滤语义**。
-Phase 1/2 已通过；本阶段实现官方 FR3/Arm3R coarse primitive 碰撞距离，尚未实现碰撞安全过滤，不能下发 safe command。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 4 — FR3 CBF-QP 局部速度安全过滤**。
+Phase 0/1/2/3/3.1 已完成。当前可从实际 q、名义关节速度与静态障碍物生成局部 dq_safe，并诊断 STOP；尚未接入轨迹积分或机器人控制。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
 FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
@@ -12,7 +12,7 @@ FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
 CMake 4.4.3、Ninja 1.13.2、Eigen 5.0.1、FCL 0.7.0、Pinocchio 4.1.0、yaml-cpp 0.8.0、
 OsqpEigen 0.11.2 / libosqp 1.0.0。最终平台为 RK3588 ARM64，目前没有板端数据。
 
-核心库实际使用 Eigen、Pinocchio、FCL、yaml-cpp，无 Python runtime、ROS2、Gazebo、GPU/CUDA
+核心库实际使用 Eigen、Pinocchio、FCL、yaml-cpp、OsqpEigen/OSQP，无 Python runtime、ROS2、Gazebo、GPU/CUDA
 代码依赖。系统 `ros-humble-xacro` 只用于离线生成模型，不写入 environment.yml 或 Conda。
 Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或碰撞；Phase 3 仅调用 FCL 解析形状 API。
 
@@ -20,16 +20,16 @@ Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或�
 
 ```text
 include/arm_avoidance/common/    types.hpp、timing.hpp、math_utils.hpp
-include/arm_avoidance/config/    ConfigLoader、RobotModelConfig
+include/arm_avoidance/config/    ConfigLoader、RobotModelConfig、SafetyConfig
 include/arm_avoidance/model/     RobotModel、PinocchioRobotModel（Pimpl）
 include/arm_avoidance/collision/ CollisionEngine 抽象接口与 FclCollisionEngine
-include/arm_avoidance/safety/    CBF 数据类型、未实现的 SafetyFilter
-include/arm_avoidance/solver/    QpSolver 抽象接口
-src/                           配置、模型、安全层框架实现
+include/arm_avoidance/safety/    距离线性化、CBF、限位/QP 构造、SafetyFilter
+include/arm_avoidance/solver/    通用 QpSolver 与 OsqpEigen 后端
+src/                           配置、模型、距离和安全层实现
 apps/                          dependency_smoke、fr3_model_info
 config/fr3/robot.yaml           模型路径和合法 reference_test_configuration
 models/fr3/                    固化 URDF、SOURCE、manifest、LICENSE/NOTICE
-benchmarks/                    运动学和碰撞距离 benchmark
+benchmarks/                    运动学、碰撞距离和安全过滤 benchmark
 scripts/                       build/test/clean/fetch_fr3_model
 tests/                        数据、基础工具、FR3 运动学和模型资产测试
 docs/                         架构、接口、坐标、性能目标、路线与阶段验收
@@ -68,6 +68,8 @@ cd /home/zyh/Projects/arm_collision_avoidance
 ./build/apps/benchmark_fr3_kinematics
 ./build/apps/fr3_collision_info
 ./build/apps/benchmark_fr3_collision
+./build/apps/fr3_cbf_qp_demo
+./build/apps/benchmark_fr3_safety_filter
 ```
 
 build.sh 从 PATH 获取 gcc/g++，显式传给 CMake，无用户依赖路径硬编码，使用 Ninja、
@@ -87,8 +89,8 @@ benchmark 无参数时使用 CMake 推导的源码配置路径，也可显式传
 
 ## 重要契约
 
-实际 q/dq、名义 dq_nominal、安全 dq_safe 分离。SafetyFilter 仍 ready=false 且 step 抛出
-Not implemented in Phase 1，表示安全算法尚未实现，不随意返回零速度或缩放速度。
+实际 q/dq、名义 dq_nominal、安全 dq_safe 分离。SafetyFilter 载入 `config/fr3/safety.yaml` 后可执行 step；
+QP/法向/状态失败或 slack 过量时输出 STOP+零速度，绝不回退 nominal。零速度不构成碰撞恢复或真机制动保证。
 FR3 零 q 非法：joint4 超过负上限，joint6 低于正下限；参考配置不称为 official home pose。
 
 frame 位姿为 world，frame Jacobian 为 6×nv、上线速度下角速度，参考点是 frame 原点；
@@ -105,10 +107,20 @@ Pinocchio 4.1 使用新头文件 pinocchio/multibody.hpp。CMake 优先查找已
 文档：[架构](docs/architecture.md)、[接口](docs/interfaces.md)、[坐标](docs/coordinate_conventions.md)、
 [性能目标](docs/performance_budget.md)、[路线](docs/roadmap.md)、
 [Phase 1 验收历史](docs/phase1_acceptance.md)、[Phase 2 实际验收](docs/phase2_acceptance.md)。
-本阶段结束后停止，不进入 Phase 4、CBF、QP、ROS2/Gazebo、真机、双臂或 RK3588 部署。
+本阶段结束后停止，不进入 Phase 5、轨迹积分、ROS2/Gazebo、真机、双臂或 RK3588 部署。
 
 Phase 3 的 sphere/cylinder 配置已经固化，可直接运行。官方几何包含 0.03 m 安全膨胀，
 coarse 几何必须与官方 SRDF disable_collisions 语义一起使用。原先仅过滤邻接 link 的
 语义不完整；目前完整保留 23 条官方定义，实际生效 20 对，参考 q 不碰撞。
 距离不是外壳实测间隙，穿透时检查 normal_valid/nearest_points_valid。
-详见 [Phase 3 设计](docs/phase3_collision_engine.md) 与 [当前验收](docs/phase3_1_acceptance.md)。
+详见 [Phase 3 设计](docs/phase3_collision_engine.md) 与 [Phase 3.1 验收](docs/phase3_1_acceptance.md)。
+
+## Phase 4 CBF-QP
+
+[数学与实现说明](docs/phase4_cbf_qp.md) · [完整验收与性能](docs/phase4_acceptance.md)。
+法向固定 B→A，距离梯度 `g=nᵀ(JA−JB)`，CBF 为 `g*dq+s>=−alpha*h`。
+初始 activation=.10 m，self/environment margin=.02/.03 m；官方包络已含 .03 m inflation，不能直接相加解释成真实外壳距离。
+
+当前 position damper 明确限定 scalar revolute/prismatic nq==nv；FR3 使用 rad/rad/s。
+solver 接受通用稀疏 QP，保留 warm start 与维度变化重建，最终在原始单位复核所有约束。
+配置与有效数值终止设置、slack 和穿透恢复的局限见上述设计文档。

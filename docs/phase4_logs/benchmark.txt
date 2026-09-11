@@ -1,0 +1,40 @@
+
+workload=zero constraints=0 warmup=1000 samples=10000 cold_status=solved cold_iterations=8
+distance_linearization ms avg=1.95003e-05 p50=1.9e-05 p95=2.1e-05 p99=2.2e-05 max=0.001883
+cbf_construction ms avg=1.93456e-05 p50=1.9e-05 p95=2.1e-05 p99=2.3e-05 max=0.000236
+qp_build ms avg=0.0006255722 p50=0.000612 p95=0.000687 p99=0.000891 max=0.006598
+qp_warm_solve ms avg=0.0009553537 p50=0.000944 p95=0.001007 p99=0.001104 max=0.008587
+qp_same_dimension_update ms avg=0.0005789564 p50=0.000572 p95=0.00062 p99=0.000668 max=0.007215
+qp_dimension_change_setup ms avg=0.0069596413 p50=0.00688 p95=0.007433 p99=0.00906 max=0.028417
+qp_after_rebuild_solve ms avg=0.003591926 p50=0.003574 p95=0.003703 p99=0.004678 max=0.011254
+full_step ms avg=0.0682903514 p50=0.068002 p95=0.072162 p99=0.076882 max=0.300395
+iterations_count count avg=1 p50=1 p95=1 p99=1 max=1
+slack mps avg=0 p50=0 p95=0 p99=0 max=0
+warm_failures=0 rebuild_failures=0 full_STOP=0 checksum=77000
+
+workload=one_to_five constraints=5 warmup=1000 samples=10000 cold_status=solved cold_iterations=98
+distance_linearization ms avg=0.0029866872 p50=0.002963 p95=0.003331 p99=0.004452 max=0.009728
+cbf_construction ms avg=0.0005510028 p50=0.000552 p95=0.000667 p99=0.000778 max=0.002645
+qp_build ms avg=0.0012481727 p50=0.001199 p95=0.001691 p99=0.002073 max=0.00785
+qp_warm_solve ms avg=0.0017198233 p50=0.001634 p95=0.001901 p99=0.002362 max=0.01126
+qp_same_dimension_update ms avg=0.0009245851 p50=0.000916 p95=0.001055 p99=0.001272 max=0.006464
+qp_dimension_change_setup ms avg=0.0124154646 p50=0.012363 p95=0.014072 p99=0.018071 max=0.05649
+qp_after_rebuild_solve ms avg=0.0646152371 p50=0.064749 p95=0.072319 p99=0.080416 max=0.36512
+full_step ms avg=0.0789992709 p50=0.078036 p95=0.088227 p99=0.094607 max=0.389011
+iterations_count count avg=1 p50=1 p95=1 p99=1 max=1
+slack mps avg=4.51026469e-07 p50=4.51026469e-07 p95=4.51026469e-07 p99=4.51026469e-07 max=4.51026469e-07
+warm_failures=0 rebuild_failures=0 full_STOP=0 checksum=5.5000077e+10
+
+workload=many constraints=17 warmup=1000 samples=10000 cold_status=solved cold_iterations=85
+distance_linearization ms avg=0.0116937347 p50=0.011624 p95=0.012105 p99=0.013516 max=0.27966
+cbf_construction ms avg=0.0014800431 p50=0.001471 p95=0.001649 p99=0.001744 max=0.00723
+qp_build ms avg=0.0027600495 p50=0.002717 p95=0.003132 p99=0.003426 max=0.008322
+qp_warm_solve ms avg=0.0021751669 p50=0.002146 p95=0.002399 p99=0.002571 max=0.008561
+qp_same_dimension_update ms avg=0.0017978433 p50=0.00177 p95=0.002028 p99=0.002135 max=0.007064
+qp_dimension_change_setup ms avg=0.0261312097 p50=0.025939 p95=0.028031 p99=0.029845 max=0.040419
+qp_after_rebuild_solve ms avg=0.116902415 p50=0.116658 p95=0.123817 p99=0.12959 max=0.443644
+full_step ms avg=0.122116468 p50=0.121125 p95=0.131534 p99=0.13551 max=0.228481
+iterations_count count avg=1 p50=1 p95=1 p99=1 max=1
+slack mps avg=1.28051574e-06 p50=1.28051574e-06 p95=1.28051574e-06 p99=1.28051574e-06 max=1.28051574e-06
+warm_failures=0 rebuild_failures=0 full_STOP=0 checksum=1.87000077e+11
+Fixed-state repeated inputs; no hard-real-time guarantee.

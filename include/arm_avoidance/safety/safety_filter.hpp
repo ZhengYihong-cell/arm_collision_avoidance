@@ -1,47 +1,39 @@
 /**
  * @file safety_filter.hpp
- * @brief 未来在线避障核心的统一入口，目前为明确不可执行的 Phase 1 框架。
- * @details 输入为 actual RobotState、NominalCommand 和障碍物；未来输出 dq_safe、
- * 距离证据与计时信息，并协调 RobotModel、CollisionEngine、CBF 和 QpSolver。
- * 三维量均为 world frame，长度 m，旋转关节 rad/rad/s，时间 s，耗时 ms。
- * 未来 step 属于实时循环，初始化、文件解析和工作区分配必须提前完成，禁止每周期
- * 重建大型对象。当前异常只用于暴露未实现状态，不能作为未来实时失败处理机制。
+ * @brief 一次局部 CBF-QP 速度过滤的统一入口。
+ * @details Phase 4 局部速度安全层；空间量使用 world/m，关节使用 rad/rad/s，计时 ms。
+ * 不执行轨迹积分或机器人控制，不承诺硬实时。
  */
 #pragma once
-
+#include <memory>
 #include <string>
 
-#include "arm_avoidance/common/types.hpp"
-
+#include "arm_avoidance/collision/collision_engine.hpp"
+#include "arm_avoidance/solver/qp_solver.hpp"
 namespace arm_avoidance {
-
-/** @brief Phase 1 安全层占位入口；任何算法操作都会明确拒绝，绝不伪造安全速度。 */
+/** @brief 独占模型、碰撞与求解器；非线程安全，不执行轨迹/控制。 */
 class SafetyFilter {
    public:
-    /** @brief 构造未就绪的框架，不创建机器人模型或 QP。 */
-    SafetyFilter() = default;
-
-    /** @brief 保留初始化入口，本阶段不加载算法配置。
-     * @param configuration_path 未来安全层配置路径。
-     * @throws std::logic_error 固定为 Not implemented in Phase 1。
+    /** @brief 创建未初始化过滤器。 */
+    SafetyFilter();
+    /** @brief 按依赖顺序释放 solver、collision、model。 */
+    ~SafetyFilter();
+    /** @brief 加载同目录 robot/collision_model/collision_pairs/safety.yaml；参数指向 safety.yaml。
      */
-    void initialize(const std::string& configuration_path);
+    void initialize(const std::string& safety_yaml);
+    /** @brief 依赖注入：转移已初始化模型/engine 所有权，engine
+     * 必须引用传入模型且同源；用于适配与故障测试。 */
+    void initialize(std::unique_ptr<RobotModel>, std::unique_ptr<CollisionEngine>,
+                    std::unique_ptr<QpSolver>, const SafetyConfig&);
+    /** @brief 初始化成功才为 true。 */
+    bool ready() const noexcept;
+    /** @brief 显式快照更新；同 ID/类型/尺寸只更新 pose，集合变化才重建几何，step 内不调用。 */
+    void updateObstacles(const std::vector<Obstacle>&);
+    /** @brief 校验输入并过滤；运行错误返回 STOP+Zero(nv)，未初始化抛 logic_error。 */
+    SafetyOutput step(const SafetyInput&);
 
-    /** @brief 当前始终返回 false，防止把框架误认为可用安全算法。 */
-    [[nodiscard]] bool ready() const noexcept;
-
-    /** @brief 保留障碍物更新入口，本阶段不创建或更新任何 FCL 几何。
-     * @param obstacles world frame 障碍物快照。
-     * @throws std::logic_error 固定为 Not implemented in Phase 1。
-     */
-    void updateObstacles(const std::vector<Obstacle>& obstacles);
-
-    /** @brief 保留一次安全过滤入口，本阶段不产生 dq_safe。
-     * @param input 实际状态与原始期望命令，二者不得混用。
-     * @return 仅未来已实现的算法才能返回有效 SafetyOutput。
-     * @throws std::logic_error 固定为 Not implemented in Phase 1。
-     */
-    [[nodiscard]] SafetyOutput step(const SafetyInput& input);
+   private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
 };
-
 }  // namespace arm_avoidance

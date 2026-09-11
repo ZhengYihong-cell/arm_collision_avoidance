@@ -1,0 +1,42 @@
+
+scene=reference_no_obstacle
+q=            0 -0.7853981634             0   -2.35619449             0   1.570796327  0.7853981634
+nominal=0.1 0.1 0.1 0.1 0.1 0.1 0.1
+safe=0.099999744 0.099999744 0.099999744 0.099999744 0.099999744 0.099999744 0.099999744
+status=SAFE reason=accepted iterations=8 active=0 max_slack=0
+
+scene=static_environment_active
+q=            0 -0.7853981634             0   -2.35619449             0   1.570796327  0.7853981634
+nominal=0.04439604252  0.2682588397 0.02627296133 -0.1581086034 0.02162815606 0.01869604761 -0.0322750861
+safe=  0.0147991157  0.08942095991 0.008758018673  -0.0527035178 0.007209549653 0.006232203237 -0.01075859009
+status=WARNING reason=accepted iterations=98 active=5 max_slack=4.510219283e-07
+pair=link7_sc_cylinder_0 / phase4_static_sphere d=0.05660896754 h=0.02660896754 g*dq_nominal=-0.1823397908 lower=-0.1330448377 g*dq_safe=-0.06078073033 slack=6.971473141e-13
+pair=link7_sc_cylinder_3 / phase4_static_sphere d=0.04021355061 h=0.01021355061 g*dq_nominal=-0.1514302548 lower=-0.05106775304 g*dq_safe=-0.05047752172 slack=5.676969146e-13
+pair=link7_sc_sphere_1 / phase4_static_sphere d=0.04047047382 h=0.01047047382 g*dq_nominal=-0.1248201685 lower=-0.0523523691 g*dq_safe=-0.04160725519 slack=7.389311145e-13
+pair=link7_sc_sphere_4 / phase4_static_sphere d=0.04101410323 h=0.01101410323 g*dq_nominal=-0.1517934487 lower=-0.05507051616 g*dq_safe=-0.0505985928 slack=5.727088652e-13
+pair=link7_sc_sphere_5 / phase4_static_sphere d=0.04 h=0.01 g*dq_nominal=-0.15 lower=-0.05 g*dq_safe=-0.0500007499 slack=4.510219283e-07
+
+scene=self_collision_near
+q=-1.406145292  1.741472839 -1.751145451  -2.87654201 -2.814955964  1.879697776  1.148282903
+nominal=-8.808161526e-17 -1.247822883e-17   0.005425046834    -0.4385316684   -0.03817078225      0.172942852  8.074148066e-17
+safe=-2.144081335e-17  3.081955134e-08    0.00132058398    -0.1067483189  -0.009291367832    0.04209781001  1.965414283e-17
+status=WARNING reason=accepted iterations=85 active=17 max_slack=1.280523076e-06
+pair=link1_sc_cylinder_0 / link5_sc_sphere_1 d=0.09726108212 h=0.07726108212 g*dq_nominal=-0.08119799329 lower=-0.3863054106 g*dq_safe=-0.01976539153 slack=7.986641984e-12
+pair=link1_sc_cylinder_0 / link7_sc_sphere_2 d=0.09474890845 h=0.07474890845 g*dq_nominal=-0.1487761194 lower=-0.3737445422 g*dq_safe=-0.03621536919 slack=6.238655061e-12
+pair=link1_sc_sphere_1 / link5_sc_sphere_1 d=0.09426708567 h=0.07426708567 g*dq_nominal=-0.08312529571 lower=-0.3713354283 g*dq_safe=-0.02023453894 slack=7.779668954e-12
+pair=link1_sc_sphere_1 / link7_sc_sphere_2 d=0.0873773309 h=0.0673773309 g*dq_nominal=-0.154734587 lower=-0.3368866545 g*dq_safe=-0.03766578909 slack=5.996725394e-12
+pair=link2_sc_cylinder_0 / link5_sc_cylinder_0 d=0.08242346944 h=0.06242346944 g*dq_nominal=-0.06524177608 lower=-0.3121173472 g*dq_safe=-0.01588129298 slack=9.845311661e-12
+pair=link2_sc_cylinder_0 / link5_sc_cylinder_3 d=0.08146214324 h=0.06146214324 g*dq_nominal=-0.1036172614 lower=-0.3073107162 g*dq_safe=-0.02522275489 slack=5.713875412e-12
+pair=link2_sc_cylinder_0 / link5_sc_sphere_1 d=0.07685948793 h=0.05685948793 g*dq_nominal=-0.082692188 lower=-0.2842974397 g*dq_safe=-0.02012910961 slack=7.766193701e-12
+pair=link2_sc_cylinder_0 / link5_sc_sphere_4 d=0.09230995244 h=0.07230995244 g*dq_nominal=-0.1290074415 lower=-0.3615497622 g*dq_safe=-0.03140328546 slack=4.669789958e-12
+pair=link2_sc_cylinder_0 / link5_sc_sphere_5 d=0.09115848005 h=0.07115848005 g*dq_nominal=-0.07888967322 lower=-0.3557924003 g*dq_safe=-0.01920351188 slack=7.372350484e-12
+pair=link2_sc_cylinder_0 / link7_sc_sphere_2 d=0.07732087871 h=0.05732087871 g*dq_nominal=-0.1908418529 lower=-0.2866043935 g*dq_safe=-0.04645509662 slack=4.430267322e-12
+pair=link2_sc_sphere_2 / link5_sc_cylinder_0 d=0.06884007727 h=0.04884007727 g*dq_nominal=-0.04461630998 lower=-0.2442003863 g*dq_safe=-0.01086059787 slack=1.441936081e-11
+pair=link2_sc_sphere_2 / link5_sc_cylinder_3 d=0.03889482909 h=0.01889482909 g*dq_nominal=-0.112813516 lower=-0.09447414543 g*dq_safe=-0.02746132759 slack=5.343896654e-12
+pair=link2_sc_sphere_2 / link5_sc_sphere_1 d=0.0458614438 h=0.0258614438 g*dq_nominal=-0.08353752003 lower=-0.129307219 g*dq_safe=-0.02033488229 slack=7.717367822e-12
+pair=link2_sc_sphere_2 / link5_sc_sphere_4 d=0.04061125769 h=0.02061125769 g*dq_nominal=-0.1180456199 lower=-0.1030562885 g*dq_safe=-0.02873493736 slack=5.126145301e-12
+pair=link2_sc_sphere_2 / link5_sc_sphere_5 d=0.07179491662 h=0.05179491662 g*dq_nominal=-0.07119864422 lower=-0.2589745831 g*dq_safe=-0.0173313433 slack=8.260305642e-12
+pair=link2_sc_sphere_2 / link7_sc_cylinder_0 d=0.05908264436 h=0.03908264436 g*dq_nominal=-0.1383636761 lower=-0.1954132218 g*dq_safe=-0.03368077279 slack=5.336010278e-12
+pair=link2_sc_sphere_2 / link7_sc_sphere_2 d=0.02643463233 h=0.006434632329 g*dq_nominal=-0.1321731616 lower=-0.03217316165 g*dq_safe=-0.03217383719 slack=1.280523076e-06
+This is a local one-step safety-filter demo.
+No trajectory integration or robot control is executed.

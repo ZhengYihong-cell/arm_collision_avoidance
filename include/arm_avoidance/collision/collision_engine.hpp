@@ -37,6 +37,9 @@ class CollisionEngine {
     virtual DistanceResult queryMinimumDistance() const = 0;
     /** @brief 返回阈值内所有合法 primitive pairs，包含全部碰撞，threshold 必须有限非负。 */
     virtual std::vector<DistanceResult> queryActiveDistances(double threshold_m) const = 0;
+    /** @brief 真实 narrow phase 查询指定合法 pair，保留 A/B 顺序；拒绝禁用/未知/环境环境对象对。 */
+    virtual DistanceResult queryObjectPairDistance(const std::string& a,
+                                                   const std::string& b) const = 0;
     /** @brief 查询实际 FCL 对象位姿快照，用于诊断/变换验收；不暴露后端类型。 */
     virtual Pose3d primitivePoseWorld(const std::string& id) const = 0;
     /** @brief 已登记机器人 primitive 数量。 */
@@ -83,6 +86,8 @@ class FclCollisionEngine final : public CollisionEngine {
     DistanceResult queryMinimumDistance() const override;
     /** @copydoc CollisionEngine::queryActiveDistances */
     std::vector<DistanceResult> queryActiveDistances(double) const override;
+    /** @copydoc CollisionEngine::queryObjectPairDistance */
+    DistanceResult queryObjectPairDistance(const std::string&, const std::string&) const override;
     /** @copydoc CollisionEngine::primitivePoseWorld */
     Pose3d primitivePoseWorld(const std::string&) const override;
     /** @copydoc CollisionEngine::robotPrimitiveCount */

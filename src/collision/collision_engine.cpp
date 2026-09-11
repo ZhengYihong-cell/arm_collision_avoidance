@@ -90,6 +90,8 @@ struct FclCollisionEngine::Impl {
         result.owner_link_a = a->primitive.owner_link;
         result.owner_link_b = b->primitive.owner_link;
         result.is_self_collision = self;
+        result.object_a_is_robot = a->robot;
+        result.object_b_is_robot = b->robot;
         if (q.active) {
             if (result.in_collision || result.distance_m <= q.threshold)
                 q.results.push_back(std::move(result));
@@ -220,6 +222,33 @@ std::vector<DistanceResult> FclCollisionEngine::queryActiveDistances(double thre
         return std::tie(a.object_a, a.object_b) < std::tie(b.object_a, b.object_b);
     });
     return q.results;
+}
+DistanceResult FclCollisionEngine::queryObjectPairDistance(const std::string& aid,
+                                                           const std::string& bid) const {
+    auto& i = checked();
+    i.requireState();
+    auto find = [&](const std::string& id) -> const Entry* {
+        for (const auto& e : i.robot)
+            if (e->primitive.id == id) return e.get();
+        const auto it = i.environment.find(id);
+        if (it != i.environment.end()) return it->second.get();
+        throw std::invalid_argument("Unknown primitive ID: " + id);
+    };
+    const auto* a = find(aid);
+    const auto* b = find(bid);
+    const bool self = a->robot && b->robot;
+    if (aid == bid || (!a->robot && !b->robot) ||
+        (self && !i.filter.allows(a->primitive.owner_link, b->primitive.owner_link)))
+        throw std::invalid_argument("Illegal collision pair");
+    auto d = detail::narrowDistance(*a->object, *b->object);
+    d.object_a = aid;
+    d.object_b = bid;
+    d.owner_link_a = a->primitive.owner_link;
+    d.owner_link_b = b->primitive.owner_link;
+    d.object_a_is_robot = a->robot;
+    d.object_b_is_robot = b->robot;
+    d.is_self_collision = self;
+    return d;
 }
 Pose3d FclCollisionEngine::primitivePoseWorld(const std::string& id) const {
     auto& i = checked();

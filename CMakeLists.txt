@@ -43,6 +43,10 @@ add_library(arm_avoidance_core STATIC
     src/model/pinocchio_robot_model.cpp
     src/config/config_loader.cpp
     src/safety/safety_filter.cpp
+    src/safety/distance_constraint_builder.cpp
+    src/safety/cbf_constraint_builder.cpp
+    src/safety/safety_qp_builder.cpp
+    src/solver/qp_solver.cpp
 )
 add_library(arm_avoidance::core ALIAS arm_avoidance_core)
 target_include_directories(arm_avoidance_core PUBLIC
@@ -51,7 +55,7 @@ target_include_directories(arm_avoidance_core PUBLIC
 target_compile_features(arm_avoidance_core PUBLIC cxx_std_17)
 # Phase 3 使用 FCL 解析 primitives，Pinocchio 仍只做运动学，无 mesh/ROS runtime。
 target_link_libraries(arm_avoidance_core PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp
-    PRIVATE pinocchio::pinocchio fcl)
+    PRIVATE pinocchio::pinocchio fcl OsqpEigen::OsqpEigen)
 
 add_executable(dependency_smoke apps/dependency_smoke.cpp)
 target_link_libraries(dependency_smoke PRIVATE
@@ -142,3 +146,27 @@ if(BUILD_TESTING)
  add_test(NAME fr3_collision_semantics COMMAND test_fr3_collision_semantics "${CMAKE_CURRENT_SOURCE_DIR}")
  set_tests_properties(fr3_collision_semantics PROPERTIES TIMEOUT 30)
 endif()
+
+# Phase 4: core APIs remain independent of offline fixture/search helpers.
+if(BUILD_TESTING)
+ foreach(test IN ITEMS distance_gradients cbf_constraints qp_solver safety_filter)
+  add_executable(test_${test} tests/test_${test}.cpp)
+  target_include_directories(test_${test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+  target_link_libraries(test_${test} PRIVATE arm_avoidance::core)
+  target_compile_options(test_${test} PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME ${test} COMMAND test_${test} "${CMAKE_CURRENT_SOURCE_DIR}")
+  set_tests_properties(${test} PROPERTIES TIMEOUT 120)
+ endforeach()
+endif()
+
+foreach(app IN ITEMS fr3_cbf_qp_demo benchmark_fr3_safety_filter)
+ if(app STREQUAL "fr3_cbf_qp_demo")
+  add_executable(${app} apps/${app}.cpp)
+ else()
+  add_executable(${app} benchmarks/${app}.cpp)
+ endif()
+ target_include_directories(${app} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+ target_link_libraries(${app} PRIVATE arm_avoidance::core)
+ target_compile_definitions(${app} PRIVATE ARM_AVOIDANCE_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
+ target_compile_options(${app} PRIVATE -Wall -Wextra -Wpedantic)
+endforeach()

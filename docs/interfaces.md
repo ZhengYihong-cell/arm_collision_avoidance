@@ -1,7 +1,7 @@
 # 公共接口契约
 
 所有类型位于 `arm_avoidance`，长度 m、旋转关节 rad/rad/s、状态时间 s、性能统计 ms。
-空间数据默认属于 world frame。Phase 3.1 已实现真实 RobotModel 与采用官方 SRDF 过滤的 CollisionEngine；安全过滤和控制系统仍未完成。
+空间数据默认属于 world frame。Phase 4 已实现 RobotModel、官方 SRDF CollisionEngine 和局部 CBF-QP SafetyFilter；控制系统尚未接入。
 
 ## actual、nominal、safe 三者分离
 
@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | `RobotState.q/dq` | 传感器或底层控制器 | actual robot state | 是 |
 | `NominalCommand.dq_nominal` | 大脑或规划器 | 无安全层时希望执行的速度 | 否 |
-| `SafetyOutput.dq_safe` | 未来 SafetyFilter | 安全过滤后的速度命令 | 否 |
+| `SafetyOutput.dq_safe` | SafetyFilter | 安全过滤后的速度命令 | 否 |
 
 不能用目标关节角计算当前碰撞位姿，也不能将 `dq_nominal` 写入 `RobotState.dq` 伪装为反馈。
 
@@ -60,7 +60,7 @@ Smoke 使用真实 FCL 0.7，核对距离、几何指针身份、两个最近点
 `SafetyOutput` 包含 `dq_safe`、`minimum_distance_m`、`status`、`active_constraints`、`timing`。
 `active_constraints` 是距离证据列表，不是已组装的 QP 系数矩阵。
 
-`SafetyStatus` 包含 SAFE、WARNING、CRITICAL、STOP，阈值尚未定义。
+`SafetyStatus` 包含 SAFE、WARNING、CRITICAL、STOP，Phase 4 判据见下方。
 默认 `SafetyOutput.status=SAFE` 按请求保留，但默认构造对象没有执行过安全检查；
 `dq_safe` 为空、最小距离为 +inf。严禁把这些默认值当作安全保证或下发命令。
 `TimingStats` 的 fk/collision/jacobian/qp/total 均初始化为 0 ms，不是测量结论。
@@ -115,15 +115,44 @@ pairs，包括碰撞，阈值含边界。返回容器及字符串可能分配，
 `gradient^T*dq_safe >= lower_bound`。空梯度不是有效约束，本阶段没有 barrier 函数、
 安全距离、增益或数学构造。对于距离导数，系数单位为 m/rad（旋转列），右端为 m/s。
 
-`QpSolver` 接受稀疏 H、g、A、lower、upper，目标为
-`min 0.5*x^T*H*x+g^T*x`，约束为 `lower <= A*x <= upper`。
-initialize 使用矩阵维度和稀疏模式，solve 复用同模式；solution 是预分配缓冲区，false 时
-结果无效。Phase 1 为抽象接口，未实现求解器适配或任何真实 QP。
 
-`SafetyFilter` 默认构造后 ready 为 false；initialize、updateObstacles、step 均抛出
-`std::logic_error("Not implemented in Phase 1")`。不会缩放名义速度或随意输出零速度。
+## Phase 4 接口
 
-`ConfigLoader` 使用 yaml-cpp 读取文件/内存文本，Phase 2 增加机器人必需字段、有限参考值和模型路径检查；不在实时循环中调用，其余安全算法 schema 仍未实现。
+`DistanceResult` 增加 `object_a_is_robot/object_b_is_robot`，不改变非负 distance/depth；
+`signedClearance(d)` 在穿透时返回 -depth，分离时返回 distance。
+`queryObjectPairDistance(a,b)` 使用真实 narrow phase 并保留顺序，拒绝非法 pair。
 
-`Stopwatch` 使用 steady_clock，构造即开始计时，reset 重置起点，elapsedMilliseconds
-返回 double 毫秒。只提供耗时计量，不提供时间戳同步或硬实时保证。
+`DistanceConstraintBuilder::build(d,model,config)` 返回 DistanceLinearization：原始证据、signed clearance、safe distance、h、
+1×nv gradient、recovery_mode、valid。模型必须与证据处于同一 q；环境 Jacobian 为零。
+`CbfConstraintBuilder::build` 返回 gradient/lower_bound/h/safe_distance/recovery_mode/distance_result。
+无效法向返回 invalid 或抛异常，由 filter 转为 STOP，不能静默丢弃。
+
+`jointVelocityBounds` 从真实 URDF 限位计算硬上下界，明确限定标量关节；`buildSafetyQp` 构造 x=[dq,s]。
+`QpSolver::solve(QpProblem)` 接收 P/q/A/l/u，返回 solution、success、status、iterations、objective、
+setup_update_ms、solve_ms、max_violation、rebuilt。旧 Phase 1 未实现的 initialize/solve 占位签名由此正式替换。
+OsqpEigenQpSolver 隐藏所有 OSQP 类型，独占数值 buffer，支持更新与重建。
+
+`ConfigLoader::loadSafetyConfig(path)` 读取必需 safety/solver 字段并校验。
+`SafetyFilter::initialize(safety_yaml)` 读取同目录 robot/collision_model/collision_pairs YAML；
+依赖注入重载接收已初始化的 unique_ptr<Model/Engine/Solver> 和配置，接收方拥有生命周期。
+engine 必须引用传入的同一个 model，不能保持可变外部别名。
+`ready()` 初始化成功为 true；未初始化 step/updateObstacles 抛 logic_error。
+`step(SafetyInput)` 返回速度与诊断，运行失败 STOP+Zero(nv)。
+
+`updateObstacles` 是显式快照更新，同 ID/形状/尺寸仅更新 pose；变化时才 setObstacles。
+更新失败锁存 invalid，直到完整快照成功；期间 step 必须 STOP。
+
+`SafetyOutput.diagnostics` 包括 solver_success、qp_status、qp_candidate_available、qp_iterations、qp_rebuilt、
+分阶段构造/求解耗时、max_qp_violation、max_cbf_slack_mps、nominal_safe_velocity_error_norm、reason、
+以及和 active_constraints 同序的 CbfDiagnostic 列表（gradient/lower/h/safe_distance/slack/recovery）。
+`minimum_distance_m` 是全局非负最小距离；穿透程度看对应 DistanceResult。
+`TimingStats.fk_ms` 包含 FK 与 FCL transforms/AABB 更新；collision_ms 包含活跃与最小距离查询；
+jacobian_ms 为距离线性化；qp_ms 为后端调用全程；total_ms 为整个 step。
+
+SAFE：无碰撞活跃约束且求解成功；WARNING：活跃且无穿透；CRITICAL：存在恢复约束；
+后三者中的 WARNING/CRITICAL 都要求成功且 slack 不超阈值。
+无效状态/法向、不可能的关节界限、QP 失败、更新错误或 slack 超阈值均 STOP。
+STOP 的零速度不保证满足恢复约束；其诊断描述候选求解，不能当作已验收的输出命令。
+
+求解成功仅接受 Solved 与原始单位最大约束违反 <=1e-5；内部终止容差取 YAML 的 0.1 倍，
+ADMM rho=1、adaptive interval=10、max_iterations=100。完整数学与适用条件见 [设计](phase4_cbf_qp.md)。

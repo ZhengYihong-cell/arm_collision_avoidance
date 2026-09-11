@@ -41,7 +41,7 @@ struct RobotState {
 };
 
 /** @brief 上层大脑或规划器在没有碰撞安全层时希望执行的原始速度。
- * @details dq_nominal 与实际 dq 分离，未来由 SafetyFilter 转换为 dq_safe。
+ * @details dq_nominal 与实际 dq 分离，由 SafetyFilter 转换为 dq_safe。
  */
 struct NominalCommand {
     Eigen::VectorXd dq_nominal;  ///< 原始期望关节速度，旋转关节为 rad/s，维度 nv。
@@ -87,15 +87,17 @@ struct DistanceResult {
     bool nearest_points_valid = false;  ///< 分离时 FCL 表面最近点是否有效。
     std::string owner_link_a;           ///< 机器人 owner link，环境对象为空。
     std::string owner_link_b;           ///< 机器人 owner link，环境对象为空。
+    bool object_a_is_robot = false;     ///< 显式端点归属，不根据顺序猜测。
+    bool object_b_is_robot = false;     ///< 环境端点 Jacobian 为零。
     bool is_self_collision = false;  ///< true 表示机器人内部对象对，不表示已穿透。
 };
 
-/** @brief 未来安全过滤器的结果等级；本阶段未定义等级判断阈值。 */
+/** @brief Phase 4 局部约束状态；不表示连续时间或真实硬件安全证明。 */
 enum class SafetyStatus {
-    SAFE,      ///< 未来安全约束满足。
-    WARNING,   ///< 未来进入预警区。
-    CRITICAL,  ///< 未来进入临界区。
-    STOP       ///< 未来要求上层按控制器约定停止。
+    SAFE,      ///< 无活跃碰撞约束且 QP 成功。
+    WARNING,   ///< 活跃分离约束且 slack 未超阈值。
+    CRITICAL,  ///< 接触恢复且求解成功/slack 未超阈值。
+    STOP       ///< 失败或超阈值；过滤器输出零速度。
 };
 
 /** @brief 单次循环各阶段耗时，单位均为 ms；默认零不是已测性能数据。 */
@@ -113,12 +115,36 @@ struct SafetyInput {
     NominalCommand nominal_command;  ///< nominal command。
 };
 
-/** @brief 未来 SafetyFilter 的输出数据契约。
- * @details 默认 SAFE 和 +inf 仅为用户规定的字段初值，不代表执行过安全检查。
- * 只有未来成功执行且经过验证的 step() 输出才能作为 safe command；Phase 1 的
- * step() 始终抛出 logic_error，因此默认构造对象绝不能直接用于驱动硬件。
- */
+/** @brief 单条 CBF 的数值验收证据；独立于 builder，避免类型循环依赖。 */
+struct CbfDiagnostic {
+    Eigen::RowVectorXd gradient;
+    double lower_bound = 0.0;
+    double h = 0.0;
+    double safe_distance_m = 0.0;
+    double slack_mps = 0.0;
+    bool recovery_mode = false;
+};
+/** @brief 求解与拒绝原因；STOP 时约束诊断描述求解候选，不代表零速满足 CBF。 */
+struct SafetyDiagnostics {
+    bool solver_success = false;
+    bool qp_candidate_available = false;  ///< 候选解有限且维度正确，失败时也可供诊断。
+    std::string qp_status;
+    int qp_iterations = 0;
+    bool qp_rebuilt = false;
+    double qp_setup_update_ms = 0.0;
+    double qp_solve_ms = 0.0;
+    double cbf_build_ms = 0.0;
+    double qp_build_ms = 0.0;
+    double max_cbf_slack_mps = 0.0;
+    double nominal_safe_velocity_error_norm = 0.0;
+    double max_qp_violation = 0.0;
+    std::string reason;
+    std::vector<CbfDiagnostic> cbf_constraints;
+};
+
+/** @brief 单次过滤结果；默认 SAFE/+inf 是历史字段初值，必须检查 step 结果及诊断。 */
 struct SafetyOutput {
+    SafetyDiagnostics diagnostics;  ///< 可审计的候选约束与求解状态。
     Eigen::VectorXd dq_safe;  ///< 安全过滤后的速度，旋转关节 rad/s；默认空向量。
     double minimum_distance_m = std::numeric_limits<double>::infinity();  ///< 最小距离，m。
     SafetyStatus status = SafetyStatus::SAFE;  ///< 数据初值，尚不是实际判定结果。

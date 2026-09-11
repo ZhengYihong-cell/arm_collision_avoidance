@@ -1,6 +1,6 @@
 # 性能预算：仅设计目标
 
-下表是未来控制周期的设计目标，**不是已验证的数据**。Phase 2/3 已增加运动学和碰撞 benchmark，避障 QP 尚未实现；smoke 和 CTest 的耗时不能代替在线算法 benchmark。
+下表是未来控制周期的设计目标，**不是已验证的数据**。Phase 2/3/4 已增加运动学、碰撞与 CBF-QP benchmark；smoke 和 CTest 的耗时不能代替在线算法 benchmark。
 
 | 阶段 | 目标 |
 | --- | --- |
@@ -34,3 +34,16 @@ reference q 与固定 seed 的 256 姿态序列分开记录。query-only 项的 
 完整官方模型的结果。Phase 3.1 对 reference 和相同 seed 的 random 序列重新测量，验收使用
 完整 30 primitive 模型中的正距离样本，不依赖 link0/link7 子集。性能只针对当前 x86 工作负载，
 不证明完整控制周期、硬实时上界或 RK3588 性能。
+
+## Phase 4 安全过滤测量
+
+当前 x86 i7-12700H 完整 step 工程目标：0~5 active 时 p99<0.5 ms，较多 active 时 p99<1.0 ms。
+这是目标，不是验收硬门槛；约束正确性、失败策略优先，不减少约束迎合性能。
+`benchmark_fr3_safety_filter` 覆盖零、五条和多条活跃约束，每项预热 1000、采样 10000。
+分别输出距离线性化、CBF 构造、QP 构造、同维度 update/warm solve、变维 setup/solve、full step。
+每项报告 avg/p50/p95/p99/max，并报告迭代数、slack、失败/STOP 数。
+
+场景搜索和 YAML/URDF 解析在计时外；full step 内含所有状态验证、FK、FCL 更新/查询、分配和原始约束复核。
+输入是固定 q/nominal 重复，warm solve 数据不代表动态轨迹/活跃集变化。
+变维测试显式切换维度，setup 与之后的 solve 分开报告；不能只看 warm solve 估计最坏延迟。
+没有零分配或硬实时承诺，也没有 RK3588 结果。真实结果见 [Phase 4 验收](phase4_acceptance.md)。

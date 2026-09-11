@@ -1,0 +1,3 @@
+joint=4 lower=-2.62 upper=-0.2
+joint=6 lower=0.2 upper=4.18
+CBF algebra/configuration/joint-bound tests PASS
