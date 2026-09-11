@@ -14,7 +14,7 @@ fcl::Transform3d transform(const Pose3d& pose) {
     if (!pose.position_world.allFinite() || !q.coeffs().allFinite() || !std::isfinite(q.norm()) ||
         q.norm() < 1e-12)
         throw std::invalid_argument("Invalid pose/quaternion");
-    auto t = fcl::Transform3d::Identity().eval();
+    auto t = fcl::Transform3d::Identity();
     t.linear() = q.normalized().toRotationMatrix();
     t.translation() = pose.position_world;
     return t;
@@ -85,6 +85,12 @@ DistanceResult narrowDistance(const fcl::CollisionObjectd& a, const fcl::Collisi
             contact.o1 == a.collisionGeometry().get() ? -contact.normal : contact.normal;
         out.normal_world.normalize();
         out.normal_valid = true;
+    }
+    if (a.collisionGeometry()->getNodeType() == fcl::GEOM_SPHERE &&
+        b.collisionGeometry()->getNodeType() == fcl::GEOM_SPHERE &&
+        (a.getTranslation() - b.getTranslation()).norm() < 1e-12) {
+        out.normal_valid = false;
+        out.normal_world.setZero();
     }
     return out;
 }

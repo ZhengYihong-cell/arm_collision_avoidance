@@ -72,7 +72,9 @@ struct FclCollisionEngine::Impl {
                          double& bound) {
         auto& q = *static_cast<Query*>(data);
         // Active 查询保持阈值，绝不收紧到单个最近 pair；nextafter 包含 threshold==0 的 AABB 重叠。
-        if (q.active) bound = std::nextafter(q.threshold, std::numeric_limits<double>::infinity());
+        if (q.active)
+            bound = std::nextafter(q.threshold + 1e-12 * std::max(1.0, q.threshold),
+                                   std::numeric_limits<double>::infinity());
         auto* a = static_cast<Entry*>(oa->getUserData());
         auto* b = static_cast<Entry*>(ob->getUserData());
         const bool self = a->robot && b->robot;

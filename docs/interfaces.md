@@ -1,7 +1,7 @@
 # 公共接口契约
 
 所有类型位于 `arm_avoidance`，长度 m、旋转关节 rad/rad/s、状态时间 s、性能统计 ms。
-空间数据默认属于 world frame。Phase 2 增加真实 RobotModel 运动学；碰撞、安全过滤和控制系统仍未完成。
+空间数据默认属于 world frame。Phase 3 已实现真实 RobotModel 与 CollisionEngine；安全过滤和控制系统仍未完成。
 
 ## actual、nominal、safe 三者分离
 
@@ -27,9 +27,9 @@
 
 字段为 `id`、`type`、`position_world`、`orientation_world` 和 `size`。
 类型包括 SPHERE、BOX、CAPSULE。姿态表示局部坐标到 world 的旋转，默认单位四元数；
-未来输入需要验证有效性与归一化，不能默认接受 NaN 或零四元数。
+当前后端验证有限性、非零范数并归一化，不能默认接受 NaN 或零四元数。
 
-`size` 的半径/直径、完整边长/半边长及胶囊轴向语义留待按类型规范，Phase 1 不作假设。
+`size`：Sphere=[半径,0,0]；Box=[x全长,y全长,z全长]；Capsule=[半径,圆柱段长,0]，局部 z 轴。
 默认零尺寸只是初始化值，不构成有效碰撞对象。周期内障碍物标识与几何拓扑应稳定。
 
 ## DistanceResult
@@ -37,14 +37,18 @@
 | 字段 | 契约 |
 | --- | --- |
 | `object_a` / `object_b` | 对象身份，最近点顺序严格对应 A/B |
-| `distance_m` | 默认 +inf 表示尚未查询；分离时为非负表面距离，穿透策略后续规定 |
+| `distance_m` | 默认/空集合 +inf；分离时非负表面距离，碰撞时为 0 |
 | `nearest_point_a_world` | A 上最近点，world，m |
 | `nearest_point_b_world` | B 上最近点，world，m |
 | `normal_world` | 严格为 B -> A 的无量纲单位向量 |
+| `in_collision` / `penetration_depth_m` | FCL 接触标志与独立非负穿透深度，m |
+| `normal_valid` / `nearest_points_valid` | 法向和分离表面见证点的有效性，不能忽略 |
+| `owner_link_a` / `owner_link_b` | 机器人 owner，环境为空 |
 | `is_self_collision` | 对象对是否属于机器人内部，不表示已经发生穿透 |
 
 当最近点足够分离，`n=(p_A-p_B)/||p_A-p_B||`；当重合或几乎重合，公共结构保留零方向，
-不自动 normalized。后续 CollisionEngine 必须处理退化情形并定义有效性/失败传播。
+不自动 normalized。碰撞法向从 FCL contact 转为 B -> A；同心球法向无效。
+穿透的最近点字段存放 FCL contact position，nearest_points_valid=false，不冒充两个表面见证点。
 默认 +inf 和空对象名称不能作为“环境安全”的证据。
 
 Smoke 使用真实 FCL 0.7，核对距离、几何指针身份、两个最近点世界坐标，且交换调用顺序
@@ -84,9 +88,22 @@ q 或非法输出尺寸显式拒绝。按值矩阵、线程共享及模型重配
 相对路径；该参考配置不是 actual state 或官方 home pose。模型加载后仍需验证维度、限位与
 frame 存在性。详见 [Phase 2 设计](phase2_robot_model.md)。
 
-`CollisionEngine` 分离 `initialize`、`updateRobotGeometry`、`updateObstacles`、
-`queryMinimumDistance` 和 `queryActiveDistances`。初始化模型的生命周期必须覆盖后端。
-查询写入调用者拥有的缓冲区；容量不足时的策略留给后续实现，不能宣称 Phase 1 已无分配。
+`CollisionEngine` 是抽象接口，`FclCollisionEngine` 使用 Pimpl 隐藏 FCL。初始化接收
+可变 RobotModel 引用与 CollisionModelConfig。模型生命周期必须覆盖 engine，之后不得绕过
+engine 独立更新或重载同一模型；实例不可并发共享。`updateRobotState(q)` 更新 FK 和碰撞世界。
+`queryMinimumSelfDistance`、`queryMinimumEnvironmentDistance`、`queryMinimumDistance` 返回
+非负最小距离，空集合 +inf/空 ID；`queryActiveDistances(threshold)` 返回阈值内全部 primitive
+pairs，包括碰撞，阈值含边界。返回容器及字符串可能分配，目前无容量/硬实时保证。
+
+`setObstacles` 替换整个环境集合，重复/机器人冲突 ID 拒绝；验证失败保留旧集合。
+`updateObstacle` 只修改已知 ID 的位姿，尺寸/形状变化明确拒绝；`removeObstacle` 注销对象，
+未知 ID 返回 false；`clearObstacles` 清空对象与 manager。集合操作属于非实时重配置。
+`primitivePoseWorld` 提供实际 FCL 对象位姿快照供诊断，不暴露 FCL 类型。
+
+`CollisionPrimitive.local_pose` 表示相对 frame_name 的局部位姿，虽复用 Pose3d 字段名，
+此处 position_world/orientation_world 的参考系是父 frame；后端显式与 frame world pose 相乘。
+`CollisionPairFilter` 以排序后的 owner pair 去重，同 owner 自动过滤，配置禁用项必须附 reason。
+
 
 `CbfConstraint` 只存 `gradient`、`lower_bound` 与 `distance_result`，约定
 `gradient^T*dq_safe >= lower_bound`。空梯度不是有效约束，本阶段没有 barrier 函数、

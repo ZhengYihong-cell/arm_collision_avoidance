@@ -63,3 +63,17 @@ frameJacobianWorld 为 [J_linear; J_angular]，使用 frame 原点速度和 worl
 pointJacobianWorld 的输入是 frame 局部点 p_local（m），r_world=R_world_frame*p_local，
 J_point=J_linear-skew(r_world)*J_angular。旧 world 点接口会显式转回局部坐标。
 这些接口遵守原有 DistanceResult 的 B -> A 约定，没有更改距离法向量方向。
+
+## Phase 3 碰撞距离与接触
+
+几何世界变换为 T_world_object = T_world_frame * T_frame_primitive。
+离线工具已组合 *_sc fixed joint 与 collision origin，运行时使用 Phase 2 的 link0..link7。
+URDF rpy 为 Rz(yaw) Ry(pitch) Rx(roll)，YAML 四元数为 xyzw；Eigen 构造顺序 wxyz，适配层显式转换。
+
+分离点 pA/pB 直接来自 FCL narrow phase；normal=(pA-pB)/norm，严格 B -> A。
+FCL contact normal 原约定 A -> B，在内部适配层转换。碰撞 distance_m=0，深度单独存储；
+接触位置是 FCL contact.pos，不是两个分离表面的最近点，nearest_points_valid=false。
+同心球等无唯一法向的退化情形 normal_valid=false。未来消费端必须检查有效性。
+
+距离对应官方已膨胀 envelope，默认 safety_distance=0.03 m 已包含在几何半径中。
+没有二次扩张或再次扣除 0.03；两物体的膨胀效应取决于各自尺寸，不能把结果直接称为真实外壳距离。

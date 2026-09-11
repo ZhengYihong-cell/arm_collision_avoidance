@@ -40,3 +40,27 @@ URDF 仍保留 `package://franka_description/meshes/...` visual/collision 引用
 
 上游 LICENSE 和 NOTICE 原样保存在 `upstream/`。版本、生成条件和摘要见
 [model_manifest.yaml](model_manifest.yaml)。运行时只需要固化 URDF 与 C++ 依赖，无需 `.cache`。
+
+## Phase 3 官方 coarse 碰撞资产
+
+仍为上述官方 tag/SHA，使用同一系统工具执行：
+
+```bash
+/usr/bin/python3 scripts/create_urdf.py --no-ee --no-prefix --with-sc fr3
+```
+
+固化至 generated/fr3_sc.urdf（普通文件），SHA256：
+`a897fde57fda468b691d12899f9bfde64d3e5687b3e5cee1200ee4639e298ff8`。
+单独的 collision_model_manifest.yaml 记录生成方式和日期；Phase 2 URDF/manifest 保持原样。
+
+extract_fr3_collision_model.py 仅提取 *_sc 中 20 个 sphere 和 10 个 cylinder，保留官方
+1 cylinder + 2 spheres 表示，不合并 capsule。link7_sc 的固定 yaw=pi/4 等变换与 collision
+origin 离线组合到 owner link 坐标系。collision_model.yaml 包含来源/SHA 与每个对象尺寸。
+collision_pairs.yaml 从 URDF 直接父子关系生成 7 对禁用项，无额外非相邻禁用项。
+
+官方 fr3 Xacro 的 safety_distance 默认 0.03 m，franka_robot/franka_arm 实际将其加入
+coarse radius。输出半径依次出现 .09/.055/.08/.07/.06 m，圆柱段长度保持官方原值。
+因此距离是已膨胀包络之间的剩余距离，不能等同于真实外壳距离。本阶段不重复增加膨胀。
+原始 URDF 中 mesh URI 保留，但提取器明确忽略普通 link 的 mesh，运行时不读取它们。
+
+upstream 源码未修改；ROS/xacro、系统 Python、ament prefix 都只属于离线生成工具链。

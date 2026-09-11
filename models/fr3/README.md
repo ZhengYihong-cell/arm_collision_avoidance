@@ -6,3 +6,7 @@
 生成命令在工程根目录执行 `./scripts/fetch_fr3_model.sh`；生成工具是系统 Humble xacro，
 仅离线使用。运行 `fr3_model_info`、测试或 benchmark 不需要 ROS/xacro/ament 或 upstream cache。
 模型中保留官方 mesh 引用但 Phase 2 不加载几何，不实现碰撞检测。
+
+Phase 3 额外固化 generated/fr3_sc.urdf 与 collision_model_manifest.yaml。
+运行时继续加载无 *_sc 的 Phase 2 fr3.urdf，碰撞配置来自 config/fr3/collision_model.yaml，
+提取器离线合并 fixed transform；不复制或加载 mesh。SOURCE.md 记录 coarse 来源和安全膨胀。

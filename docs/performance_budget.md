@@ -1,6 +1,6 @@
 # 性能预算：仅设计目标
 
-下表是未来控制周期的设计目标，**不是已验证的数据**。Phase 2 已增加纯运动学 benchmark，碰撞模型和避障 QP 尚未实现；smoke 和 CTest 的耗时不能代替在线算法 benchmark。
+下表是未来控制周期的设计目标，**不是已验证的数据**。Phase 2/3 已增加运动学和碰撞 benchmark，避障 QP 尚未实现；smoke 和 CTest 的耗时不能代替在线算法 benchmark。
 
 | 阶段 | 目标 |
 | --- | --- |
@@ -22,3 +22,15 @@
 
 后续容量边界、退化最近点、QP 不可行、最大迭代和状态过期都要覆盖；性能达标与正确性
 验证需要分别进行。当前 `benchmark_fr3_kinematics` 测量 x86 纯运动学，结果见 phase2_acceptance.md；没有 ARM 实验结果。
+
+## Phase 3 距离层测量
+
+x86 暂定目标：update+self 的 p99 <0.5 ms，update+self+简单环境的 p99 <1.0 ms。
+实际两模式结果见 phase3_acceptance.md：每项预热 1000、采样 10000，单线程、三个静态环境物体。
+reference q 与固定 seed 的 256 姿态序列分开记录。query-only 项的 FK/几何更新放在计时外，
+组合项包含更新；解析、geometry 创建不计时，active 返回结果的分配/排序在计时内。
+
+当前完整 coarse 模型随机集全部检测到自碰撞，因此 minimum 查询常在零距离早停；
+这是真实工作负载特征，不代表所有无碰撞姿态的查询上界。额外用原样 link0/link7 几何子集
+验证正距离剪枝，但它只是测试 fixture，不替代正式 inventory 或性能数据。
+这些数字不含 CBF/QP/通信，不证明完整控制周期或 RK3588 性能。

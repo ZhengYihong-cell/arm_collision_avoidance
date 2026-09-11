@@ -124,3 +124,10 @@ if(BUILD_TESTING)
   set_tests_properties(${test} PROPERTIES TIMEOUT 120)
  endforeach()
 endif()
+if(BUILD_TESTING)
+ find_program(ARM_AVOIDANCE_ASSET_PYTHON NAMES python3 REQUIRED)
+ add_test(NAME collision_assets COMMAND "${ARM_AVOIDANCE_ASSET_PYTHON}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_collision_assets.py" "${CMAKE_CURRENT_SOURCE_DIR}"
+  "$<TARGET_FILE:fr3_collision_info>")
+ set_tests_properties(collision_assets PROPERTIES TIMEOUT 60)
+endif()

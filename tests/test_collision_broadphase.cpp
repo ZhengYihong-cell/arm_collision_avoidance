@@ -46,6 +46,7 @@ int main(int argc, char** argv) {
                     detail::geometry(pair.second),
                     detail::transform({pair.first.position_world, pair.first.orientation_world})));
         int self_collision = 0, environment_collision = 0;
+        std::map<std::string, int> owner_contacts;
         double max_error = 0;
         std::size_t active_pairs = 0;
         for (int n = 0; n < 500; ++n) {
@@ -53,6 +54,12 @@ int main(int argc, char** argv) {
             require(f.model.isWithinPositionLimits(q), "Sample within real limits");
             f.engine.updateRobotState(q);
             const auto all = oracle.all();
+            for (const auto& d : all)
+                if (d.is_self_collision && d.in_collision) {
+                    const auto a = d.object_a.substr(0, d.object_a.find("_sc"));
+                    const auto b = d.object_b.substr(0, d.object_b.find("_sc"));
+                    ++owner_contacts[a + "/" + b];
+                }
             std::map<std::string, DistanceResult> expected;
             double self_min = std::numeric_limits<double>::infinity(), env_min = self_min;
             for (const auto& d : all) {
@@ -96,6 +103,40 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        // 正距离补充：只用于测试的 link0/link7 原样几何子集，不改变正式 FR3 配置。
+        Fixture reduced(argv[1]);
+        reduced.cc.primitives.erase(
+            std::remove_if(
+                reduced.cc.primitives.begin(), reduced.cc.primitives.end(),
+                [](const auto& p) { return p.owner_link != "link0" && p.owner_link != "link7"; }),
+            reduced.cc.primitives.end());
+        reduced.cc.disabled_pairs.clear();
+        reduced.engine.initialize(reduced.model, reduced.cc);
+        Oracle reduced_oracle(reduced);
+        std::mt19937 extra_rng(20260911);
+        int positive = 0;
+        for (int n = 0; n < 500; ++n) {
+            reduced.engine.updateRobotState(sample(reduced.model, extra_rng));
+            const auto pairs = reduced_oracle.all();
+            double expected_min = std::numeric_limits<double>::infinity();
+            for (const auto& d : pairs) expected_min = std::min(expected_min, d.distance_m);
+            const auto actual = reduced.engine.queryMinimumSelfDistance();
+            require(std::abs(actual.distance_m - expected_min) < 1e-7,
+                    "Positive-distance subset minimum mismatch");
+            bool found = false;
+            for (const auto& d : pairs)
+                if (key(d) == key(actual) && std::abs(d.distance_m - expected_min) < 1e-7)
+                    found = true;
+            require(found, "Positive-distance subset identity mismatch");
+            positive += actual.distance_m > 0;
+        }
+        require(positive > 100, "Supplement must cover separated robot objects");
+        std::cout
+            << "Positive-distance supplement: link0/link7 unchanged geometry, 500 q, positive="
+            << positive << " mismatches=0\n";
+        for (const auto& p : owner_contacts)
+            std::cout << "Full-model collision primitive-pair occurrences " << p.first << "="
+                      << p.second << '\n';
         std::cout << std::setprecision(12)
                   << "seed=20260911 configurations=500\nSelf safe=" << 500 - self_collision
                   << " collision=" << self_collision

@@ -53,6 +53,11 @@ int main() {
                      "-> A PASS\n";
         std::cout << std::setprecision(12) << "Overlapping spheres: ";
         printResult(d);
+        b.setTransform(a.getTransform());
+        b.computeAABB();
+        const auto concentric = detail::narrowDistance(a, b);
+        require(concentric.in_collision && !concentric.normal_valid,
+                "Concentric sphere normal explicitly invalid");
         Pose3d bad;
         bad.orientation_world.coeffs().setZero();
         rejects([&] { detail::transform(bad); });

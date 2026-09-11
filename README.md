@@ -1,7 +1,7 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 2 — FR3 RobotModel / Pinocchio Kinematics**。
-Phase 1 已通过；本阶段实现官方 FR3/Arm3R 纯运动学，尚未实现碰撞安全过滤，不能下发 safe command。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 3 — FR3 CollisionEngine / FCL Distance Layer**。
+Phase 1/2 已通过；本阶段实现官方 FR3/Arm3R coarse primitive 碰撞距离，尚未实现碰撞安全过滤，不能下发 safe command。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
 FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
@@ -12,9 +12,9 @@ FR3 只是第一验证平台，RobotModel 不写死 Franka、7DOF 或 nq==nv。
 CMake 4.4.3、Ninja 1.13.2、Eigen 5.0.1、FCL 0.7.0、Pinocchio 4.1.0、yaml-cpp 0.8.0、
 OsqpEigen 0.11.2 / libosqp 1.0.0。最终平台为 RK3588 ARM64，目前没有板端数据。
 
-核心库实际使用 Eigen、Pinocchio、yaml-cpp，无 Python runtime、ROS2、Gazebo、GPU/CUDA
+核心库实际使用 Eigen、Pinocchio、FCL、yaml-cpp，无 Python runtime、ROS2、Gazebo、GPU/CUDA
 代码依赖。系统 `ros-humble-xacro` 只用于离线生成模型，不写入 environment.yml 或 Conda。
-Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或碰撞；Phase 2 不调用几何 API。
+Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或碰撞；Phase 3 仅调用 FCL 解析形状 API。
 
 ## 目录
 
@@ -22,14 +22,14 @@ Pinocchio 聚合包原有 SDFormat/gz/coal 传递依赖不等于集成仿真或�
 include/arm_avoidance/common/    types.hpp、timing.hpp、math_utils.hpp
 include/arm_avoidance/config/    ConfigLoader、RobotModelConfig
 include/arm_avoidance/model/     RobotModel、PinocchioRobotModel（Pimpl）
-include/arm_avoidance/collision/ CollisionEngine 抽象接口
+include/arm_avoidance/collision/ CollisionEngine 抽象接口与 FclCollisionEngine
 include/arm_avoidance/safety/    CBF 数据类型、未实现的 SafetyFilter
 include/arm_avoidance/solver/    QpSolver 抽象接口
 src/                           配置、模型、安全层框架实现
 apps/                          dependency_smoke、fr3_model_info
 config/fr3/robot.yaml           模型路径和合法 reference_test_configuration
 models/fr3/                    固化 URDF、SOURCE、manifest、LICENSE/NOTICE
-benchmarks/                    benchmark_fr3_kinematics
+benchmarks/                    运动学和碰撞距离 benchmark
 scripts/                       build/test/clean/fetch_fr3_model
 tests/                        数据、基础工具、FR3 运动学和模型资产测试
 docs/                         架构、接口、坐标、性能目标、路线与阶段验收
@@ -50,6 +50,7 @@ cd /home/zyh/Projects/arm_collision_avoidance
 
 ```bash
 ./scripts/fetch_fr3_model.sh
+./scripts/fetch_fr3_model.sh --with-sc  # 额外生成 coarse URDF/YAML，不替换运动学模型
 ```
 
 脚本固定官方 2.9.0 和完整 SHA，通过系统 Python 调用官方 create_urdf.py --no-ee --no-prefix fr3。
@@ -65,6 +66,8 @@ cd /home/zyh/Projects/arm_collision_avoidance
 ./build/apps/dependency_smoke
 ./build/apps/fr3_model_info config/fr3/robot.yaml
 ./build/apps/benchmark_fr3_kinematics
+./build/apps/fr3_collision_info
+./build/apps/benchmark_fr3_collision
 ```
 
 build.sh 从 PATH 获取 gcc/g++，显式传给 CMake，无用户依赖路径硬编码，使用 Ninja、
@@ -102,4 +105,9 @@ Pinocchio 4.1 使用新头文件 pinocchio/multibody.hpp。CMake 优先查找已
 文档：[架构](docs/architecture.md)、[接口](docs/interfaces.md)、[坐标](docs/coordinate_conventions.md)、
 [性能目标](docs/performance_budget.md)、[路线](docs/roadmap.md)、
 [Phase 1 验收历史](docs/phase1_acceptance.md)、[Phase 2 实际验收](docs/phase2_acceptance.md)。
-本阶段结束后停止，不进入 Phase 3、CBF、QP、ROS2/Gazebo、真机、双臂或 RK3588 部署。
+本阶段结束后停止，不进入 Phase 4、CBF、QP、ROS2/Gazebo、真机、双臂或 RK3588 部署。
+
+Phase 3 的 sphere/cylinder 配置已经固化，可直接运行。官方几何包含 0.03 m 安全膨胀，
+参考姿态 link1/link3 envelope 有真实重叠，本阶段未将该非相邻 pair 加入忽略表。
+距离不是外壳实测间隙，穿透时检查 normal_valid/nearest_points_valid。
+详见 [Phase 3 设计](docs/phase3_collision_engine.md) 与 [验收](docs/phase3_acceptance.md)。

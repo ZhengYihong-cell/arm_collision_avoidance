@@ -22,6 +22,9 @@ int main(int argc, char** argv) {
         for (const auto& pair : zero_active) {
             std::cout << "Reference contact: ";
             printResult(pair);
+            const auto a = f.engine.primitivePoseWorld(pair.object_a).position_world;
+            const auto b = f.engine.primitivePoseWorld(pair.object_b).position_world;
+            std::cout << "Reference contact center distance=" << (a - b).norm() << " m\n";
         }
         double max_position = 0, max_rotation = 0;
         std::mt19937 rng(301);
@@ -54,6 +57,12 @@ int main(int argc, char** argv) {
         o.position_world = point - Eigen::Vector3d(.09 + .02 + .005, 0, 0);
         f.engine.updateObstacle(o);
         auto near = f.engine.queryMinimumEnvironmentDistance();
+        const auto boundary = f.engine.queryActiveDistances(near.distance_m);
+        require(std::any_of(boundary.begin(), boundary.end(),
+                            [&](const auto& d) {
+                                return d.object_a == near.object_a && d.object_b == near.object_b;
+                            }),
+                "Inclusive activation boundary");
         require(near.object_b == o.id && near.owner_link_a == "link0" &&
                     std::abs(near.distance_m - .005) < 1e-7,
                 "Near sphere known link and gap");
