@@ -451,8 +451,12 @@ CMAKE_C_COMPILER:UNINITIALIZED=/home/zyh/miniconda3/envs/arm_avoid/bin/gcc
 ## 14. 工作区与 Git
 
 验收起点：`70910cb7ed88f28663f15e66a33571b7154ab729`。
-本次改动已在该基线之上完成验证，使用新的 `fix: align FR3 collision filtering with official SRDF`
-提交保存，随后正常 push origin main；不重写已推送历史。最终提交记录在发布完成后补录。
+修复提交：`ae201ed7c1f71da6f1c92947798b249a1b31161e`。
+提交说明：`fix: align FR3 collision filtering with official SRDF`。
+已正常 push origin main，并以 git ls-remote 核对修复提交在远端存在，未使用 force 或改写历史。
+推送后 git status --short 为空；已核对提交中的代码与最终测试版本字节一致。
+本段 Git 记录随后以单独文档提交归档，源码/资产/测试结果不变。最终分支 HEAD 可用
+`git rev-parse HEAD` 查询；修复的实现 SHA 为上述 ae201ed。
 
 当前范围仅为 Phase 3.1 pair semantics 修复。未计算 Jacobian distance gradient、d_dot、
 CBF、QP 或 dq_safe；SafetyFilter 继续未实现。完成后停止，不进入 Phase 4。
