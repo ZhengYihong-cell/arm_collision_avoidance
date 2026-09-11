@@ -126,6 +126,22 @@ SimulationResult ClosedLoopSimulator::run(const SimulationScenario& scenario, bo
                 const auto output =
                     injected ? injected({state, nominal}) : filter.step({state, nominal});
                 log.safety_filter_time_ms = safety_time.elapsedMilliseconds();
+                log.numerical.primary_solver_status = output.diagnostics.primary_solver_status;
+                log.numerical.retry_solver_status = output.diagnostics.retry_solver_status;
+                log.numerical.primary_iterations = output.diagnostics.primary_iterations;
+                log.numerical.retry_iterations = output.diagnostics.retry_iterations;
+                log.numerical.retry_used = output.diagnostics.retry_used;
+                log.numerical.candidate_verified = output.diagnostics.candidate_verified;
+                log.numerical.solution_quality = output.diagnostics.solution_quality;
+                log.numerical.accepted_from = output.diagnostics.accepted_from;
+                log.numerical.primary_verification = output.diagnostics.primary_verification;
+                log.numerical.verification = output.diagnostics.verification;
+                log.numerical.primary_ms = output.diagnostics.primary_ms;
+                log.numerical.retry_ms = output.diagnostics.retry_ms;
+                log.numerical.primary_primal_residual = output.diagnostics.primary_primal_residual;
+                log.numerical.primary_dual_residual = output.diagnostics.primary_dual_residual;
+                log.numerical.retry_primal_residual = output.diagnostics.retry_primal_residual;
+                log.numerical.retry_dual_residual = output.diagnostics.retry_dual_residual;
                 log.dq_safe = output.dq_safe;
                 log.safety_status = output.status;
                 log.active_constraint_count = output.active_constraints.size();

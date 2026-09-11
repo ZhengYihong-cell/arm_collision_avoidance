@@ -23,7 +23,8 @@ int main(int argc, char** argv) {
         const std::filesystem::path root = ARM_AVOIDANCE_PROJECT_ROOT;
         ClosedLoopSimulator sim(root);
         std::cout << std::setprecision(10);
-        for (const std::string name : {"environment_avoidance", "self_collision_avoidance"})
+        for (const std::string name : {"free_space", "environment_avoidance",
+                                       "self_collision_avoidance", "joint_limit", "local_trap"})
             for (double dt : {.01, .005}) {
                 auto s = loadScenario(root / "config/fr3/scenarios" / (name + ".yaml"));
                 s.config.dt_s = dt;
@@ -31,7 +32,8 @@ int main(int argc, char** argv) {
                 std::vector<double> safety, full, iters;
                 std::size_t rebuild = 0, update = 0, changes = 0, miss1 = 0, miss5 = 0, miss10 = 0,
                             fullmiss5 = 0, fullmiss10 = 0;
-                std::size_t stops = 0, penetration = 0, margin = 0, physical = 0;
+                std::size_t stops = 0, penetration = 0, margin = 0, physical = 0, retries = 0;
+                std::vector<double> retry_times;
                 SimulationResult last;
                 for (int trial = 0; trial < repeats; ++trial) {
                     auto r = sim.run(s);
@@ -43,6 +45,9 @@ int main(int argc, char** argv) {
                     update += r.same_dimension_updates;
                     changes += r.dimension_changes;
                     for (const auto& row : r.steps) {
+                        retries += row.numerical.retry_used;
+                        if (row.numerical.retry_used)
+                            retry_times.push_back(row.safety_filter_time_ms);
                         safety.push_back(row.safety_filter_time_ms);
                         full.push_back(row.step_compute_time_ms);
                         iters.push_back(row.qp_iterations);
@@ -59,6 +64,9 @@ int main(int argc, char** argv) {
                 print("SafetyFilter_ms", safety);
                 print("full_step_without_CSV_ms", full);
                 print("iterations", iters);
+                print("retry_step_ms", retry_times);
+                std::cout << "retry_count=" << retries
+                          << " retry_frequency=" << double(retries) / safety.size() << '\n';
                 std::cout << "dimension_changes=" << changes << " rebuild_count=" << rebuild
                           << " update_count=" << update
                           << " rebuild_ratio=" << double(rebuild) / safety.size()

@@ -1,0 +1,181 @@
+
+scenario=free_space dt_s=0.01 repeats=5 real_steps=2875
+SafetyFilter_ms avg=0.06291816835 p50=0.062507 p95=0.067143 p99=0.072256 max=0.131809
+full_step_without_CSV_ms avg=0.1042603113 p50=0.103583 p95=0.110903 p99=0.118947 max=0.188129
+iterations avg=3.403478261 p50=3 p95=4 p99=4 max=7
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=0 rebuild_count=5 update_count=2870 rebuild_ratio=0.001739130435 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=5.75 goal_error_rad=0.01995848197
+min_self_m=0.1842820523 min_environment_m=inf min_self_h_m=0.1642820523 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=0.2846706352 tip_path_m=0.05112113301 interventions=0 max_intervention_rad_s=1.629642668e-06 mean_intervention_rad_s=7.476138991e-07 max_slack_mps=0
+dimension_changes=0 rebuild_count=1 same_dimension_updates=574 rebuild_ratio=0.001739130435
+iterations avg=3.403478261 p95=4 p99=4 max=7
+SafetyFilter_ms avg=0.0628987513 p50=0.062347 p95=0.066984 p99=0.072689 max=0.123669
+full_step_without_CSV_ms avg=0.1046981896 p50=0.103709 p95=0.112014 p99=0.120409 max=0.181236
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=free_space dt_s=0.005 repeats=5 real_steps=5755
+SafetyFilter_ms avg=0.06384032876 p50=0.063442 p95=0.068361 p99=0.07334 max=0.253396
+full_step_without_CSV_ms avg=0.1057017413 p50=0.105091 p95=0.112648 p99=0.119983 max=0.317656
+iterations avg=2.897480452 p50=3 p95=4 p99=4 max=7
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=0 rebuild_count=5 update_count=5750 rebuild_ratio=0.0008688097307 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=5.755 goal_error_rad=0.01996435427
+min_self_m=0.1842820523 min_environment_m=inf min_self_h_m=0.1642820523 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=0.2846613503 tip_path_m=0.05111945446 interventions=0 max_intervention_rad_s=1.686127291e-06 mean_intervention_rad_s=8.768049777e-07 max_slack_mps=0
+dimension_changes=0 rebuild_count=1 same_dimension_updates=1150 rebuild_ratio=0.0008688097307
+iterations avg=2.897480452 p95=4 p99=4 max=7
+SafetyFilter_ms avg=0.06355944222 p50=0.063335 p95=0.067456 p99=0.071454 max=0.12533
+full_step_without_CSV_ms avg=0.1035962589 p50=0.103409 p95=0.109634 p99=0.114706 max=0.178541
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=environment_avoidance dt_s=0.01 repeats=5 real_steps=4675
+SafetyFilter_ms avg=0.07779490824 p50=0.068222 p95=0.101451 p99=0.118743 max=0.357999
+full_step_without_CSV_ms avg=0.1211232999 p50=0.11286 p95=0.14505 p99=0.16515 max=0.404237
+iterations avg=9.94973262 p50=4 p95=29 p99=37 max=77
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=60 rebuild_count=65 update_count=4610 rebuild_ratio=0.01390374332 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=9.35 goal_error_rad=0.01997985558
+min_self_m=0.1842820523 min_environment_m=0.03010629438 min_self_h_m=0.1642820523 min_environment_h_m=0.00010629438
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=1.444877629 tip_path_m=0.5278467334 interventions=168 max_intervention_rad_s=0.1650785942 mean_intervention_rad_s=0.01856202289 max_slack_mps=2.802677838e-07
+dimension_changes=12 rebuild_count=13 same_dimension_updates=922 rebuild_ratio=0.01390374332
+iterations avg=9.94973262 p95=29 p99=37 max=77
+SafetyFilter_ms avg=0.07742108663 p50=0.067631 p95=0.101347 p99=0.115902 max=0.357999
+full_step_without_CSV_ms avg=0.1201132096 p50=0.111488 p95=0.143955 p99=0.16515 max=0.404237
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=environment_avoidance dt_s=0.005 repeats=5 real_steps=9360
+SafetyFilter_ms avg=0.07594215812 p50=0.067623 p95=0.09773 p99=0.108165 max=0.191831
+full_step_without_CSV_ms avg=0.1191899583 p50=0.1123 p95=0.140614 p99=0.153671 max=0.238688
+iterations avg=8.573717949 p50=3 p95=20 p99=32 max=84
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=65 rebuild_count=70 update_count=9290 rebuild_ratio=0.007478632479 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=9.36 goal_error_rad=0.01997185201
+min_self_m=0.1842820523 min_environment_m=0.03005586071 min_self_h_m=0.1642820523 min_environment_h_m=5.586071471e-05
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=1.444799566 tip_path_m=0.5277386229 interventions=338 max_intervention_rad_s=0.1646077884 mean_intervention_rad_s=0.01852949503 max_slack_mps=2.79231032e-07
+dimension_changes=13 rebuild_count=14 same_dimension_updates=1858 rebuild_ratio=0.007478632479
+iterations avg=8.573717949 p95=19 p99=32 max=84
+SafetyFilter_ms avg=0.07473481677 p50=0.066195 p95=0.096068 p99=0.106284 max=0.180136
+full_step_without_CSV_ms avg=0.1179423082 p50=0.110503 p95=0.138831 p99=0.152705 max=0.225168
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=self_collision_avoidance dt_s=0.01 repeats=5 real_steps=5115
+SafetyFilter_ms avg=0.1593610856 p50=0.144217 p95=0.21366 p99=0.242943 max=0.489812
+full_step_without_CSV_ms avg=0.2373315109 p50=0.225975 p95=0.287561 p99=0.318668 max=0.602618
+iterations avg=10.57575758 p50=10 p95=27 p99=39 max=96
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=185 rebuild_count=190 update_count=4925 rebuild_ratio=0.03714565005 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=10.23 goal_error_rad=0.01995598069
+min_self_m=0.02039705735 min_environment_m=inf min_self_h_m=0.0003970573507 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=2.101810108 tip_path_m=0.9393319408 interventions=72 max_intervention_rad_s=0.05814807256 mean_intervention_rad_s=0.002568191687 max_slack_mps=1.407198729e-07
+dimension_changes=37 rebuild_count=38 same_dimension_updates=985 rebuild_ratio=0.03714565005
+iterations avg=10.57575758 p95=27 p99=39 max=96
+SafetyFilter_ms avg=0.1591130802 p50=0.145327 p95=0.216644 p99=0.240401 max=0.341143
+full_step_without_CSV_ms avg=0.2369380186 p50=0.226814 p95=0.289593 p99=0.321806 max=0.405175
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=self_collision_avoidance dt_s=0.005 repeats=5 real_steps=10235
+SafetyFilter_ms avg=0.154251096 p50=0.140311 p95=0.207454 p99=0.226552 max=0.510591
+full_step_without_CSV_ms avg=0.2302016217 p50=0.219903 p95=0.278733 p99=0.30103 max=0.621526
+iterations avg=9.496824621 p50=9 p95=30 p99=38 max=96
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=195 rebuild_count=200 update_count=10035 rebuild_ratio=0.0195407914 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=0 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=GOAL_REACHED reason=Goal and velocity tolerance time_s=10.235 goal_error_rad=0.01999734902
+min_self_m=0.02037058978 min_environment_m=inf min_self_h_m=0.0003705897758 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=2.101725635 tip_path_m=0.9392823431 interventions=144 max_intervention_rad_s=0.05784199802 mean_intervention_rad_s=0.002563408785 max_slack_mps=1.399685774e-07
+dimension_changes=39 rebuild_count=40 same_dimension_updates=2007 rebuild_ratio=0.0195407914
+iterations avg=9.496824621 p95=30 p99=38 max=96
+SafetyFilter_ms avg=0.1517063097 p50=0.139585 p95=0.209344 p99=0.228094 max=0.335618
+full_step_without_CSV_ms avg=0.2268929624 p50=0.219052 p95=0.281121 p99=0.301219 max=0.397689
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=joint_limit dt_s=0.01 repeats=5 real_steps=3825
+SafetyFilter_ms avg=0.04840363007 p50=0.047486 p95=0.054864 p99=0.063742 max=0.1579
+full_step_without_CSV_ms avg=0.07775647085 p50=0.076403 p95=0.088143 p99=0.107596 max=0.195934
+iterations avg=6.010457516 p50=5 p95=16 p99=19 max=19
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=0 rebuild_count=5 update_count=3820 rebuild_ratio=0.001307189542 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=5 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=SAFE_STALL reason=Sustained low safe velocity away from goal time_s=7.65 goal_error_rad=0.1500755171
+min_self_m=0.1842820523 min_environment_m=inf min_self_h_m=0.1642820523 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=2.189218973 tip_path_m=1.034701102 interventions=100 max_intervention_rad_s=0.05963417861 mean_intervention_rad_s=0.0063185423 max_slack_mps=0
+dimension_changes=0 rebuild_count=1 same_dimension_updates=764 rebuild_ratio=0.001307189542
+iterations avg=6.010457516 p95=16 p99=19 max=19
+SafetyFilter_ms avg=0.04763875817 p50=0.047055 p95=0.053201 p99=0.060941 max=0.109257
+full_step_without_CSV_ms avg=0.07734591503 p50=0.076362 p95=0.085941 p99=0.103933 max=0.159389
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=joint_limit dt_s=0.005 repeats=5 real_steps=7660
+SafetyFilter_ms avg=0.0476273658 p50=0.046778 p95=0.053921 p99=0.06079 max=0.309805
+full_step_without_CSV_ms avg=0.07668838133 p50=0.07534 p95=0.086179 p99=0.101319 max=0.339609
+iterations avg=5.142950392 p50=4 p95=12 p99=15 max=16
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=0 rebuild_count=5 update_count=7655 rebuild_ratio=0.0006527415144 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=5 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=SAFE_STALL reason=Sustained low safe velocity away from goal time_s=7.66 goal_error_rad=0.1500793428
+min_self_m=0.1842820523 min_environment_m=inf min_self_h_m=0.1642820523 min_environment_h_m=inf
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=2.189215147 tip_path_m=1.034700307 interventions=201 max_intervention_rad_s=0.05962649351 mean_intervention_rad_s=0.006336753132 max_slack_mps=0
+dimension_changes=0 rebuild_count=1 same_dimension_updates=1531 rebuild_ratio=0.0006527415144
+iterations avg=5.142950392 p95=12 p99=15 max=16
+SafetyFilter_ms avg=0.04958313577 p50=0.049688 p95=0.055341 p99=0.063973 max=0.309805
+full_step_without_CSV_ms avg=0.07879476371 p50=0.078724 p95=0.088378 p99=0.102687 max=0.339609
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=local_trap dt_s=0.01 repeats=5 real_steps=5900
+SafetyFilter_ms avg=0.08765578136 p50=0.086745 p95=0.096851 p99=0.105463 max=0.175936
+full_step_without_CSV_ms avg=0.1287849025 p50=0.1275 p95=0.140104 p99=0.151302 max=0.226425
+iterations avg=12.37288136 p50=12 p95=25 p99=30 max=72
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=30 rebuild_count=35 update_count=5865 rebuild_ratio=0.00593220339 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=5 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=SAFE_STALL reason=Sustained low safe velocity away from goal time_s=11.8 goal_error_rad=0.04577168136
+min_self_m=0.1842820523 min_environment_m=0.03000012891 min_self_h_m=0.1642820523 min_environment_h_m=1.289088212e-07
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=0.7782409524 tip_path_m=0.2745209119 interventions=1141 max_intervention_rad_s=0.08267072854 mean_intervention_rad_s=0.03876697344 max_slack_mps=1.419009228e-07
+dimension_changes=6 rebuild_count=7 same_dimension_updates=1173 rebuild_ratio=0.00593220339
+iterations avg=12.37288136 p95=25 p99=28 max=72
+SafetyFilter_ms avg=0.08625701102 p50=0.085245 p95=0.095718 p99=0.104183 max=0.166844
+full_step_without_CSV_ms avg=0.12659405 p50=0.125098 p95=0.137715 p99=0.146474 max=0.21349
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+
+scenario=local_trap dt_s=0.005 repeats=5 real_steps=11800
+SafetyFilter_ms avg=0.08540173025 p50=0.084738 p95=0.093006 p99=0.099457 max=0.184745
+full_step_without_CSV_ms avg=0.1261560029 p50=0.125284 p95=0.13526 p99=0.144629 max=0.426302
+iterations avg=10.38177966 p50=10 p95=20 p99=23 max=72
+retry_step_ms avg=0 p50=0 p95=0 p99=0 max=0
+retry_count=0 retry_frequency=0
+dimension_changes=30 rebuild_count=35 update_count=11765 rebuild_ratio=0.002966101695 deadline_gt1ms=0 gt5ms=0 gt10ms=0 full_gt5ms=0 full_gt10ms=0 non_goal_runs=5 penetration_states=0 margin_violations=0 physical_violations=0
+last_trajectory_summary:
+termination=SAFE_STALL reason=Sustained low safe velocity away from goal time_s=11.8 goal_error_rad=0.04577193505
+min_self_m=0.1842820523 min_environment_m=0.03000007864 min_self_h_m=0.1642820523 min_environment_h_m=7.864397e-08
+self_collision_states=0 environment_collision_states=0 penetration_states=0 margin_below_minus_1e_minus4_states=0 first_violation_time_s=inf first_penetration_time_s=inf physical_limit_violations=0
+joint_path_rad=0.7781203202 tip_path_m=0.2744479603 interventions=2281 max_intervention_rad_s=0.08254790092 mean_intervention_rad_s=0.03877162624 max_slack_mps=1.416014336e-07
+dimension_changes=6 rebuild_count=7 same_dimension_updates=2353 rebuild_ratio=0.002966101695
+iterations avg=10.38177966 p95=20 p99=23 max=72
+SafetyFilter_ms avg=0.08596783305 p50=0.085597 p95=0.093089 p99=0.097806 max=0.174174
+full_step_without_CSV_ms avg=0.1269607915 p50=0.126146 p95=0.135327 p99=0.142476 max=0.217416
+deadline_misses_gt1ms=0 gt5ms=0 gt10ms=0 csv_write_ms=0
+Measured on x86 only; no RK3588 or hard-real-time conclusion.

@@ -1,0 +1,43 @@
+Test project /home/zyh/Projects/arm_collision_avoidance/build
+      Start  1: types
+ 1/19 Test  #1: types ............................   Passed    0.01 sec
+      Start  2: foundation
+ 2/19 Test  #2: foundation .......................   Passed    0.01 sec
+      Start  3: dependency_smoke
+ 3/19 Test  #3: dependency_smoke .................   Passed    0.01 sec
+      Start  4: fr3_robot_model
+ 4/19 Test  #4: fr3_robot_model ..................   Passed    0.01 sec
+      Start  5: fr3_model_asset
+ 5/19 Test  #5: fr3_model_asset ..................   Passed    0.01 sec
+      Start  6: collision_primitives
+ 6/19 Test  #6: collision_primitives .............   Passed    0.01 sec
+      Start  7: fr3_collision_engine
+ 7/19 Test  #7: fr3_collision_engine .............   Passed    0.02 sec
+      Start  8: collision_broadphase
+ 8/19 Test  #8: collision_broadphase .............   Passed    0.20 sec
+      Start  9: collision_assets
+ 9/19 Test  #9: collision_assets .................   Passed    0.05 sec
+      Start 10: fr3_collision_semantics
+10/19 Test #10: fr3_collision_semantics ..........   Passed    0.01 sec
+      Start 11: distance_gradients
+11/19 Test #11: distance_gradients ...............   Passed    0.02 sec
+      Start 12: cbf_constraints
+12/19 Test #12: cbf_constraints ..................   Passed    0.02 sec
+      Start 13: qp_solver
+13/19 Test #13: qp_solver ........................   Passed    0.01 sec
+      Start 14: safety_filter
+14/19 Test #14: safety_filter ....................   Passed    0.02 sec
+      Start 15: safety_candidate_verifier
+15/19 Test #15: safety_candidate_verifier ........   Passed    0.02 sec
+      Start 16: qp_robustness
+16/19 Test #16: qp_robustness ....................   Passed    0.03 sec
+      Start 17: closed_loop_simulator
+17/19 Test #17: closed_loop_simulator ............   Passed    0.02 sec
+      Start 18: phase5_scenarios
+18/19 Test #18: phase5_scenarios .................   Passed    0.90 sec
+      Start 19: phase5_discrete_safety
+19/19 Test #19: phase5_discrete_safety ...........   Passed    0.96 sec
+
+100% tests passed out of 19
+
+Total Test time (real) =   2.37 sec

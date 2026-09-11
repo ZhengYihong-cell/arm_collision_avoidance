@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 
+#include "arm_avoidance/common/qp_diagnostics.hpp"
+
 namespace arm_avoidance {
 
 /** @brief 三维 frame 在 world 中的位姿，不暴露具体运动学后端的 SE3 类型。
@@ -126,6 +128,15 @@ struct CbfDiagnostic {
 };
 /** @brief 求解与拒绝原因；STOP 时约束诊断描述求解候选，不代表零速满足 CBF。 */
 struct SafetyDiagnostics {
+    std::string primary_solver_status, retry_solver_status;
+    int primary_iterations = 0, retry_iterations = 0;
+    bool retry_used = false, candidate_verified = false;
+    QpSolutionQuality solution_quality = QpSolutionQuality::NO_SOLUTION;
+    QpAcceptedFrom accepted_from = QpAcceptedFrom::NONE;
+    CandidateVerification primary_verification, verification;
+    double primary_ms = 0, retry_ms = 0;
+    double primary_primal_residual = 0, primary_dual_residual = 0;
+    double retry_primal_residual = 0, retry_dual_residual = 0;
     bool solver_success = false;
     bool qp_candidate_available = false;  ///< 候选解有限且维度正确，失败时也可供诊断。
     std::string qp_status;

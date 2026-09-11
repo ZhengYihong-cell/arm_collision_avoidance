@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 
+#include "arm_avoidance/common/qp_diagnostics.hpp"
 #include "arm_avoidance/config/safety_config.hpp"
 namespace arm_avoidance {
 /** @brief min .5*x^T*P*x + q^T*x, l<=A*x<=u；P 对称正半定，传完整或上三角。 */
@@ -19,6 +20,11 @@ struct QpProblem {
 };
 /** @brief success 仅允许 OSQP Solved 且原始单位 primal residual<=1e-5。 */
 struct QpResult {
+    QpSolverStatus solver_status = QpSolverStatus::NO_SOLUTION;
+    QpSolutionQuality solution_quality = QpSolutionQuality::NO_SOLUTION;
+    bool has_candidate = false, warm_started = false;
+    double primal_residual = std::numeric_limits<double>::infinity();
+    double dual_residual = std::numeric_limits<double>::infinity();
     Eigen::VectorXd solution;
     bool success = false;
     std::string status;
@@ -36,6 +42,8 @@ class QpSolver {
     virtual ~QpSolver() = default;
     /** @brief 同维度同模式优先更新，维度/稀疏模式变化重建。 */
     virtual QpResult solve(const QpProblem&) = 0;
+    /** @brief 对同一问题冷启动一次；未实现的注入后端默认失败，不能暗中换后端。 */
+    virtual QpResult solveCold(const QpProblem&, int) { return {}; }
 };
 /** @brief OsqpEigen 后端；独占 buffer 保证库所引用向量的生命周期。 */
 class OsqpEigenQpSolver final : public QpSolver {
@@ -46,6 +54,8 @@ class OsqpEigenQpSolver final : public QpSolver {
     ~OsqpEigenQpSolver() override;
     /** @copydoc QpSolver::solve */
     QpResult solve(const QpProblem&) override;
+    /** @copydoc QpSolver::solveCold */
+    QpResult solveCold(const QpProblem&, int max_iterations) override;
 
    private:
     struct Impl;

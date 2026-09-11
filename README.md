@@ -1,6 +1,6 @@
 # arm_collision_avoidance
 
-面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 5 — Single FR3 Closed-Loop Kinematic Avoidance**。
+面向机器人小脑的 C++17 CPU 避障核心工程，当前为 **Phase 5.1 — Safety QP Numerical Robustness**。
 Phase 0/1/2/3/3.1/4 已完成。独立仿真库已将关节空间 nominal、SafetyFilter、Euler 积分和真实 FCL 步后检查组成闭环；不涉及动力学或硬件。
 
 长期路线：Franka FR3 单臂 → 双 FR3 → humanoid dual-arm（人形双臂/腰部）→ RK3588。
@@ -140,3 +140,21 @@ solver 接受通用稀疏 QP，保留 warm start 与维度变化重建，最终�
 固定环境/self 场景支持 100/200 Hz 对照；局部陷阱与关节限位案例明确分类 SAFE_STALL。
 Monte Carlo 中的 SAFETY_STOP 必须保留，不算到达成功。闭环无碰撞统计不构成真机安全证明。
 [设计与日志语义](docs/phase5_closed_loop.md) · [完整验收摘要](docs/phase5_acceptance.md)。
+
+## Phase 5.1 数值鲁棒性
+
+统一独立验证所有 dq/slack 候选，区分 OPTIMAL 与 FEASIBLE_SUBOPTIMAL。
+SolvedInaccurate / MaxIterations 的可行候选可以使用；不可行候选最多冷启动重试一次（400 次迭代），
+仍失败则 STOP/零速度。数值策略位于 `config/fr3/solver_runtime.yaml`；原 safety.yaml、CBF、几何和固定场景保持不变。
+
+```bash
+./build/apps/fr3_phase5_monte_carlo 20260911 100
+python3 tools/analyze_phase5_1.py .
+./build/apps/benchmark_qp_robustness .cache/phase5_1
+./build/apps/benchmark_fr3_closed_loop 5
+./build/apps/fr3_qp_reference . tests/data/phase5_stop_cases.yaml .cache/phase5_1/old_reference.csv
+```
+
+Monte Carlo 逐步 CSV 现在写入 `.cache/phase5_1/`，全部 100 例保留；旧 `.cache/phase5/` 可继续作历史对照。
+见 [数值策略](docs/phase5_1_qp_robustness.md) 与 [完整验收、原 14 STOP 对照及性能](docs/phase5_1_acceptance.md)。
+完成 Phase 5.1 后停止，不进入双臂或硬件。

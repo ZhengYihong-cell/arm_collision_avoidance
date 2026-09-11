@@ -1,0 +1,1 @@
+sample_index,attempt,status,iterations,verified,max_cbf_violation,max_joint_violation,min_slack,max_slack,primal_residual,dual_residual,objective,warm_started,rebuilt,qp_ms

@@ -40,8 +40,8 @@ int main(int argc, char** argv) {
                     model.positionUpperLimits()[j] - 1e-7)(rng);
             return q;
         };
-        std::filesystem::create_directories(root / ".cache/phase5");
-        std::ofstream csv(root / ".cache/phase5/monte_carlo.csv");
+        std::filesystem::create_directories(root / ".cache/phase5_1");
+        std::ofstream csv(root / ".cache/phase5_1/monte_carlo.csv");
         csv << std::setprecision(17) << "sample_index,seed";
         for (const std::string prefix : {"start_q", "goal_q"})
             for (Eigen::Index j = 0; j < model.nq(); ++j) csv << ',' << prefix << j + 1 << "_rad";
@@ -96,11 +96,10 @@ int main(int argc, char** argv) {
                 << ',' << f.physical_limit_violations << ',' << f.rebuild_count << ','
                 << initial_clearance << ',' << initial_h << ',' << f.first_violation_time_s << ','
                 << reason << '\n';
-            if (f.penetration_states > 0 || f.margin_violation_states > 0 ||
-                f.termination == SimulationTermination::SAFETY_STOP)
-                (void)writeCsv(root / ".cache/phase5" /
-                                   ("monte_carlo_diagnostic_" + std::to_string(k) + ".csv"),
-                               f);
+            // 全部样本逐步证据用于独立审计和性能分类，写出不计入 step。
+            (void)writeCsv(
+                root / ".cache/phase5_1" / ("monte_carlo_diagnostic_" + std::to_string(k) + ".csv"),
+                f);
             if ((k + 1) % 10 == 0)
                 std::cout << "completed=" << k + 1
                           << " unfiltered_collisions=" << unfiltered_collision

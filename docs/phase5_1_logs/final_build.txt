@@ -1,0 +1,4 @@
+[1/4] Building CXX object CMakeFiles/fr3_phase5_monte_carlo.dir/apps/fr3_phase5_monte_carlo.cpp.o
+[2/4] Linking CXX executable apps/fr3_phase5_monte_carlo
+[3/4] Building CXX object CMakeFiles/test_qp_robustness.dir/tests/test_qp_robustness.cpp.o
+[4/4] Linking CXX executable apps/test_qp_robustness

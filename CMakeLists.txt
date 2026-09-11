@@ -43,6 +43,7 @@ add_library(arm_avoidance_core STATIC
     src/model/pinocchio_robot_model.cpp
     src/config/config_loader.cpp
     src/safety/safety_filter.cpp
+    src/safety/safety_candidate_verifier.cpp
     src/safety/distance_constraint_builder.cpp
     src/safety/cbf_constraint_builder.cpp
     src/safety/safety_qp_builder.cpp
@@ -149,7 +150,7 @@ endif()
 
 # Phase 4: core APIs remain independent of offline fixture/search helpers.
 if(BUILD_TESTING)
- foreach(test IN ITEMS distance_gradients cbf_constraints qp_solver safety_filter)
+ foreach(test IN ITEMS distance_gradients cbf_constraints qp_solver safety_filter safety_candidate_verifier qp_robustness)
   add_executable(test_${test} tests/test_${test}.cpp)
   target_include_directories(test_${test} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
   target_link_libraries(test_${test} PRIVATE arm_avoidance::core)
@@ -159,8 +160,8 @@ if(BUILD_TESTING)
  endforeach()
 endif()
 
-foreach(app IN ITEMS fr3_cbf_qp_demo benchmark_fr3_safety_filter)
- if(app STREQUAL "fr3_cbf_qp_demo")
+foreach(app IN ITEMS fr3_cbf_qp_demo fr3_qp_reference benchmark_fr3_safety_filter)
+ if(app STREQUAL "fr3_cbf_qp_demo" OR app STREQUAL "fr3_qp_reference")
   add_executable(${app} apps/${app}.cpp)
  else()
   add_executable(${app} benchmarks/${app}.cpp)
@@ -192,8 +193,8 @@ if(BUILD_KINEMATIC_SIMULATION)
 endif()
 
 if(BUILD_KINEMATIC_SIMULATION)
- foreach(app IN ITEMS fr3_phase5_monte_carlo benchmark_fr3_closed_loop)
-  if(app STREQUAL "benchmark_fr3_closed_loop")
+ foreach(app IN ITEMS fr3_phase5_monte_carlo benchmark_fr3_closed_loop benchmark_qp_robustness)
+  if(app STREQUAL "benchmark_fr3_closed_loop" OR app STREQUAL "benchmark_qp_robustness")
    add_executable(${app} benchmarks/${app}.cpp)
   else()
    add_executable(${app} apps/${app}.cpp)

@@ -1,0 +1,42 @@
+{
+  "seed": 20260911,
+  "samples": 100,
+  "all_start_goal_values_identical": true,
+  "termination": {
+    "GOAL_REACHED": 80,
+    "SAFE_STALL": 20
+  },
+  "primary_solves": 132059,
+  "primary_statuses": {
+    "solved": 131901,
+    "solved inaccurate": 77,
+    "maximum iterations reached": 81
+  },
+  "accepted_sources": {
+    "PRIMARY_OPTIMAL": 131901,
+    "PRIMARY_VERIFIED_SUBOPTIMAL": 135,
+    "RETRY_OPTIMAL": 22,
+    "RETRY_VERIFIED_SUBOPTIMAL": 1
+  },
+  "verified_suboptimal_accepts": 136,
+  "retry_count": 23,
+  "retry_success": 23,
+  "retry_failure": 0,
+  "accepted_candidates": 132059,
+  "accepted_max_cbf_violation": 9.938678503448872e-06,
+  "accepted_max_joint_violation": 5.6620453782317264e-06,
+  "accepted_max_slack": 8.027155733552633e-07,
+  "accepted_min_slack": -2.75519876260835e-10,
+  "max_filter_step_ms": 1.211829,
+  "remaining_STOP": 0,
+  "GENUINE_OR_REFERENCE_UNRESOLVED": 0,
+  "RUNTIME_NUMERICAL_FAILURE": 0,
+  "unfiltered_collision_count": 13,
+  "filtered_collision_count": 0,
+  "physical_limit_violations": 0,
+  "margin_violation_cases": [
+    73
+  ],
+  "PRIMARY_NUMERICAL_BUT_VERIFIED": 135,
+  "RETRY_NUMERICAL_BUT_VERIFIED": 1
+}

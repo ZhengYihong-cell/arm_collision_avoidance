@@ -1,0 +1,6 @@
+primary_solves=132059 verified_suboptimal_accepts=136 retry_count=23 retry_success=23 retry_failure=0 STOP=0 unverified_accepts=0 max_step_ms=1.211829 retry_frequency=0.000174164578
+primary_solved_ms n=131901 avg=0.01140649464 p95=0.046905 p99=0.095906 max=0.38927 gt1ms=0 gt5ms=0 gt10ms=0
+primary_verified_suboptimal_ms n=135 avg=0.2270794074 p95=0.37909 p99=0.405145 max=0.445839 gt1ms=0 gt5ms=0 gt10ms=0
+retry_only_ms n=23 avg=0.389895 p95=0.644693 p99=0.748975 max=0.839571 gt1ms=0 gt5ms=0 gt10ms=0
+retry_step_ms n=23 avg=0.7880019565 p95=1.066224 p99=1.152969 max=1.211829 gt1ms=3 gt5ms=0 gt10ms=0
+all_step_ms n=132059 avg=0.0901237565 p95=0.204463 p99=0.275347 max=1.211829 gt1ms=3 gt5ms=0 gt10ms=0

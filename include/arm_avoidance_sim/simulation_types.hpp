@@ -42,6 +42,7 @@ struct ClearanceSnapshot {
 };
 /** @brief q/dq_actual 是调用前状态，q_next 和 post_* 证据是尝试积分后状态；STOP 时不积分。 */
 struct SimulationStepLog {
+    arm_avoidance::SafetyDiagnostics numerical;  ///< 仅保存数值标量，不复制 CBF 向量。
     std::size_t step = 0;
     double time_s = 0;
     Eigen::VectorXd q, q_next, dq_actual, dq_nominal, dq_safe;

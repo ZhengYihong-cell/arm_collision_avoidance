@@ -46,6 +46,13 @@ OsqpEigenQpSolver::OsqpEigenQpSolver(const SolverConfig& c) : impl_(std::make_un
     c.validate();
 }
 OsqpEigenQpSolver::~OsqpEigenQpSolver() = default;
+QpResult OsqpEigenQpSolver::solveCold(const QpProblem& p, int max_iterations) {
+    auto config = impl_->config;
+    config.warm_start = false;
+    config.max_iterations = max_iterations;
+    OsqpEigenQpSolver cold(config);
+    return cold.solve(p);
+}
 QpResult OsqpEigenQpSolver::solve(const QpProblem& p) {
     QpResult out;
     Stopwatch setup;
@@ -120,9 +127,35 @@ QpResult OsqpEigenQpSolver::solve(const QpProblem& p) {
     const auto status = i.solver->getStatus();
     out.status = i.solver->solver()->info->status;
     out.iterations = static_cast<int>(i.solver->solver()->info->iter);
+    out.primal_residual = i.solver->solver()->info->prim_res;
+    out.dual_residual = i.solver->solver()->info->dual_res;
+    out.warm_started = i.config.warm_start && !out.rebuilt;
+    if (error != OsqpEigen::ErrorExitFlag::NoError)
+        out.solver_status = QpSolverStatus::ERROR;
+    else if (status == OsqpEigen::Status::Solved)
+        out.solver_status = QpSolverStatus::SOLVED;
+    else if (status == OsqpEigen::Status::SolvedInaccurate)
+        out.solver_status = QpSolverStatus::SOLVED_INACCURATE;
+    else if (status == OsqpEigen::Status::MaxIterReached)
+        out.solver_status = QpSolverStatus::MAX_ITERATIONS;
+    else if (out.status.find("infeasible") != std::string::npos)
+        out.solver_status = QpSolverStatus::INFEASIBLE;
+    else
+        out.solver_status = QpSolverStatus::ERROR;
     out.objective = i.solver->getObjValue();
     out.solution = i.solver->getSolution();
+    out.has_candidate = out.solution.size() == n && out.solution.allFinite();
     out.max_violation = qpMaxViolation(p, out.solution);
+    out.solution_quality = out.solver_status == QpSolverStatus::INFEASIBLE
+                               ? QpSolutionQuality::INFEASIBLE
+                               : QpSolutionQuality::NUMERICAL_FAILURE;
+    if (out.has_candidate && out.max_violation <= i.config.candidate_feasibility_tolerance) {
+        if (out.solver_status == QpSolverStatus::SOLVED)
+            out.solution_quality = QpSolutionQuality::OPTIMAL;
+        if (out.solver_status == QpSolverStatus::SOLVED_INACCURATE ||
+            out.solver_status == QpSolverStatus::MAX_ITERATIONS)
+            out.solution_quality = QpSolutionQuality::FEASIBLE_SUBOPTIMAL;
+    }
     out.success = error == OsqpEigen::ErrorExitFlag::NoError &&
                   status == OsqpEigen::Status::Solved && out.max_violation <= 1e-5 &&
                   std::isfinite(out.objective);

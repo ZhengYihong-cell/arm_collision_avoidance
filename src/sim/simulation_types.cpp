@@ -128,7 +128,12 @@ double writeCsv(const std::filesystem::path& path, const SimulationResult& r) {
            "environment_h_m,post_penetration_depth_m,post_self_collision_bool,post_environment_"
            "collision_bool,max_slack_mps,qp_iterations,solver_success_bool,qp_rebuilt_bool,post_"
            "tip_x_m,post_tip_y_m,post_tip_z_m,post_goal_error_inf_rad,intervention_norm_rad_s,"
-           "safety_filter_time_ms,step_compute_time_ms,reason\n";
+           "safety_filter_time_ms,step_compute_time_ms,reason,primary_solver_status,primary_"
+           "iterations,primary_verified,primary_cbf_violation,primary_joint_violation,primary_max_"
+           "slack,retry_used,retry_solver_status,retry_iterations,candidate_verified,max_cbf_"
+           "violation,max_joint_violation,min_slack,max_slack,quality,accepted_from,primary_ms,"
+           "retry_ms,primary_primal_residual,primary_dual_residual,retry_primal_residual,retry_"
+           "dual_residual\n";
     for (const auto& row : r.steps) {
         out << row.step << ',' << row.time_s;
         for (const auto* v : {&row.q, &row.q_next, &row.dq_actual, &row.dq_nominal, &row.dq_safe})
@@ -144,7 +149,19 @@ double writeCsv(const std::filesystem::path& path, const SimulationResult& r) {
         for (int j = 0; j < 3; ++j) out << ',' << row.post.tip_position_world[j];
         out << ',' << row.goal_error_inf_rad << ',' << row.intervention_norm_rad_s << ','
             << row.safety_filter_time_ms << ',' << row.step_compute_time_ms << ','
-            << csvText(row.reason) << '\n';
+            << csvText(row.reason);
+        const auto& d = row.numerical;
+        out << ',' << csvText(d.primary_solver_status) << ',' << d.primary_iterations << ','
+            << d.primary_verification.accepted << ',' << d.primary_verification.max_cbf_violation
+            << ',' << d.primary_verification.max_joint_bound_violation << ','
+            << d.primary_verification.max_slack << ',' << d.retry_used << ','
+            << csvText(d.retry_solver_status) << ',' << d.retry_iterations << ','
+            << d.candidate_verified << ',' << d.verification.max_cbf_violation << ','
+            << d.verification.max_joint_bound_violation << ',' << d.verification.min_slack << ','
+            << d.verification.max_slack << ',' << arm_avoidance::toString(d.solution_quality) << ','
+            << arm_avoidance::toString(d.accepted_from) << ',' << d.primary_ms << ',' << d.retry_ms
+            << ',' << d.primary_primal_residual << ',' << d.primary_dual_residual << ','
+            << d.retry_primal_residual << ',' << d.retry_dual_residual << '\n';
     }
     out.close();
     if (!out) throw std::runtime_error("CSV write failed");

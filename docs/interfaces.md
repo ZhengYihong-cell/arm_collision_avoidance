@@ -173,3 +173,15 @@ SimulationResult 保存路径、最小 clearance/h、穿透/物理/margin 违反
 SAFE_STALL 描述当前安全停滞，历史 margin 违反另行保留；TIMEOUT 只在时限耗尽时使用。
 `writeCsv(path,result)` 在循环外写出并返回写盘耗时，不成为 core runtime 依赖。
 CSV 时间和状态对齐规则、全部单位见 [Phase 5](phase5_closed_loop.md)。
+
+## Phase 5.1 求解候选契约
+
+`QpResult` 新增 typed `solver_status`、`solution_quality`、`has_candidate`、原始 residuals 和 `warm_started`。
+字符串 `status` 保留 OSQP 原话；旧 `success` 仅是通用 QP 的 Solved/残差检查，不能判断机器人安全。
+所有后端需显式填 `has_candidate` 和状态枚举，只有 legacy success=true 不会获准。
+`solveCold(problem, max_iterations)` 默认不支持并失败；OsqpEigen 实现创建独立实例，warm_start=false。
+`SafetyDiagnostics.solver_success` 为兼容旧接口，表示候选经安全门且允许使用，**不表示最优**；
+最优性看 `solution_quality`，来源看 `accepted_from`。`candidate_verified` 只表示几何/边界验证，
+最终接受还需允许的后端状态，因此显式 infeasible 即使携带有限向量也 STOP。
+`primary_verification` 和 `verification` 分别保存主候选及最终候选的原始残差；旧 CBF slack 显示字段仍投影至零，
+接受判据使用未投影原值。QP 重建计数仍指主求解；retry_used 单独表示额外冷启动。

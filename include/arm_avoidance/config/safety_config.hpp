@@ -8,6 +8,9 @@
 namespace arm_avoidance {
 /** @brief 通用 OSQP 初始工程参数；并非最终调优参数。 */
 struct SolverConfig {
+    double candidate_feasibility_tolerance = 1e-5;
+    bool robust_retry = true;
+    int retry_max_iterations = 400;
     bool warm_start = true;
     int max_iterations = 100;
     double eps_abs = 1e-5;

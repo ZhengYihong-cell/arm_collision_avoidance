@@ -15,6 +15,7 @@
 #include "arm_avoidance/model/pinocchio_robot_model.hpp"
 #include "arm_avoidance/safety/cbf_constraint_builder.hpp"
 #include "arm_avoidance/safety/distance_constraint_builder.hpp"
+#include "arm_avoidance/safety/safety_candidate_verifier.hpp"
 #include "arm_avoidance/safety/safety_qp_builder.hpp"
 namespace arm_avoidance {
 struct SafetyFilter::Impl {
@@ -131,35 +132,82 @@ SafetyOutput SafetyFilter::step(const SafetyInput& input) {
         const auto problem = buildSafetyQp(nominal, bounds, cbf, i.config);
         out.diagnostics.qp_build_ms = stage.elapsedMilliseconds();
         stage.reset();
-        const auto result = i.solver->solve(problem);
-        out.timing.qp_ms = stage.elapsedMilliseconds();
+        auto result = i.solver->solve(problem);
         auto& diag = out.diagnostics;
-        diag.solver_success = result.success;
-        diag.qp_iterations = result.iterations;
+        diag.primary_ms = stage.elapsedMilliseconds();
+        diag.primary_solver_status = result.status;
+        diag.primary_iterations = result.iterations;
         diag.qp_rebuilt = result.rebuilt;
+        diag.primary_primal_residual = result.primal_residual;
+        diag.primary_dual_residual = result.dual_residual;
+        const auto m = static_cast<Eigen::Index>(cbf.size());
+        const auto verify = [&](const QpResult& candidate) {
+            if (!candidate.has_candidate || candidate.solution.size() != problem.q.size())
+                return CandidateVerification{};
+            const Eigen::VectorXd slacks = i.config.use_slack
+                                               ? Eigen::VectorXd(candidate.solution.tail(m))
+                                               : Eigen::VectorXd{};
+            return verifySafetyCandidate(candidate.solution.head(n), slacks, cbf, bounds, i.config);
+        };
+        const auto eligible = [](const QpResult& candidate) {
+            return candidate.solver_status == QpSolverStatus::SOLVED ||
+                   candidate.solver_status == QpSolverStatus::SOLVED_INACCURATE ||
+                   candidate.solver_status == QpSolverStatus::MAX_ITERATIONS;
+        };
+        diag.verification = verify(result);
+        diag.primary_verification = diag.verification;
+        const bool numerical = result.solver_status == QpSolverStatus::SOLVED_INACCURATE ||
+                               result.solver_status == QpSolverStatus::MAX_ITERATIONS;
+        if (!diag.verification.accepted && numerical && i.config.solver.robust_retry) {
+            diag.retry_used = true;
+            Stopwatch retry;
+            result = i.solver->solveCold(problem, i.config.solver.retry_max_iterations);
+            diag.retry_ms = retry.elapsedMilliseconds();
+            diag.retry_solver_status = result.status;
+            diag.retry_iterations = result.iterations;
+            diag.retry_primal_residual = result.primal_residual;
+            diag.retry_dual_residual = result.dual_residual;
+            diag.verification = verify(result);
+        }
+        out.timing.qp_ms = stage.elapsedMilliseconds();
+        diag.candidate_verified = diag.verification.accepted;
+        diag.solver_success = eligible(result) && diag.candidate_verified;
+        diag.solution_quality = result.solver_status == QpSolverStatus::INFEASIBLE
+                                    ? QpSolutionQuality::INFEASIBLE
+                                    : (result.solver_status == QpSolverStatus::NO_SOLUTION
+                                           ? QpSolutionQuality::NO_SOLUTION
+                                           : QpSolutionQuality::NUMERICAL_FAILURE);
+        diag.qp_iterations = result.iterations;
+        // 重建计数保留主求解语义；retry 的冷启动另由 retry_used 记录。
         diag.qp_setup_update_ms = result.setup_update_ms;
         diag.qp_solve_ms = result.solve_ms;
-        // 再次独立检查后端的候选解：自定义后端即使谎报 success 也不能绕过硬约束。
         diag.max_qp_violation = qpMaxViolation(problem, result.solution);
-        diag.solver_success = result.success && diag.max_qp_violation <= 1e-5;
         diag.qp_status = result.status;
-        diag.qp_candidate_available =
-            result.solution.size() == problem.q.size() && result.solution.allFinite();
-        const auto m = static_cast<Eigen::Index>(cbf.size());
+        diag.qp_candidate_available = result.has_candidate &&
+                                      result.solution.size() == problem.q.size() &&
+                                      result.solution.allFinite();
         if (diag.qp_candidate_available)
             for (Eigen::Index k = 0; k < m; ++k) {
                 const double slack = i.config.use_slack ? result.solution[n + k] : 0;
-                // 容差内负 slack 投影到零只会放宽 CBF，不改变 dq；绝不隐藏超过阈值的 slack。
+                // 仅旧诊断显示投影至零；接受门使用上方未投影的原始 slack。
                 diag.cbf_constraints[k].slack_mps = std::max(0.0, slack);
                 diag.max_cbf_slack_mps = std::max(diag.max_cbf_slack_mps, std::max(0.0, slack));
             }
-        if (!diag.solver_success) throw std::runtime_error("QP failure/status=" + result.status);
-        if (diag.max_cbf_slack_mps > i.config.stop_slack_threshold_mps)
-            throw std::runtime_error("CBF slack exceeds STOP threshold");
+        if (!diag.solver_success)
+            throw std::runtime_error("QP candidate rejected/status=" + result.status);
+        const bool optimal = result.solver_status == QpSolverStatus::SOLVED;
+        diag.solution_quality =
+            optimal ? QpSolutionQuality::OPTIMAL : QpSolutionQuality::FEASIBLE_SUBOPTIMAL;
+        diag.accepted_from = diag.retry_used
+                                 ? (optimal ? QpAcceptedFrom::RETRY_OPTIMAL
+                                            : QpAcceptedFrom::RETRY_VERIFIED_SUBOPTIMAL)
+                                 : (optimal ? QpAcceptedFrom::PRIMARY_OPTIMAL
+                                            : QpAcceptedFrom::PRIMARY_VERIFIED_SUBOPTIMAL);
         out.dq_safe = result.solution.head(n);
         out.status = cbf.empty() ? SafetyStatus::SAFE
                                  : (recovery ? SafetyStatus::CRITICAL : SafetyStatus::WARNING);
-        diag.reason = "accepted";
+        diag.reason = optimal ? "accepted optimal / " + result.status
+                              : "accepted feasible suboptimal / " + result.status;
     } catch (const std::exception& e) {
         out.status = SafetyStatus::STOP;
         out.dq_safe.setZero();

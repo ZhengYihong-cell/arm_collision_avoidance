@@ -49,6 +49,9 @@ YAML::Node ConfigLoader::loadFile(const std::string& path) {
 YAML::Node ConfigLoader::loadString(const std::string& text) { return YAML::Load(text); }
 
 void SolverConfig::validate() const {
+    if (!std::isfinite(candidate_feasibility_tolerance) || candidate_feasibility_tolerance <= 0 ||
+        retry_max_iterations <= 0)
+        throw std::invalid_argument("Invalid candidate/retry policy");
     if (max_iterations <= 0 || !std::isfinite(eps_abs) || eps_abs <= 0 || !std::isfinite(eps_rel) ||
         eps_rel <= 0)
         throw std::invalid_argument("Invalid solver configuration");
@@ -83,6 +86,15 @@ SafetyConfig ConfigLoader::loadSafetyConfig(const std::filesystem::path& path) {
     c.solver.max_iterations = solver["max_iterations"].as<int>();
     c.solver.eps_abs = solver["eps_abs"].as<double>();
     c.solver.eps_rel = solver["eps_rel"].as<double>();
+    // 独立数值策略文件；旧 safety.yaml 和其安全数学保持字节不变。
+    const auto runtime_path = path.parent_path() / "solver_runtime.yaml";
+    if (std::filesystem::exists(runtime_path)) {
+        const auto runtime = YAML::LoadFile(runtime_path.string())["solver"];
+        c.solver.candidate_feasibility_tolerance =
+            runtime["candidate_feasibility_tolerance"].as<double>();
+        c.solver.robust_retry = runtime["robust_retry"].as<bool>();
+        c.solver.retry_max_iterations = runtime["retry_max_iterations"].as<int>();
+    }
     c.validate();
     return c;
 }
