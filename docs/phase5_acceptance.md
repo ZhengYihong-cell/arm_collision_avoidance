@@ -241,7 +241,7 @@ CSV 写盘单独测量，例如本轮 free filtered 7.123838 ms，不混入 Safe
 
 ## 18. Git SHA
 
-实现提交：`PHASE5_IMPLEMENTATION_PENDING`。
+实现提交：`9408ca73cc136d9797de6e4db1b1ff44d6e10f4a`。
 使用要求的 `feat: add closed-loop FR3 safety simulation` 提交；之后仅追加该真实 SHA 的文档提交。
 避免在同一提交内容中伪造自引用哈希，不 force、不重写历史。
 
